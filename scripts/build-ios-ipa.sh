@@ -29,6 +29,7 @@ if [[ ! "${version}" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
 fi
 
 cd "${repository_root}"
+python3 scripts/prepare-streamgram.py
 build_environment=(
     env
     NUVIO_IOS_DISTRIBUTION=full
@@ -61,6 +62,7 @@ if (( ${#app_paths[@]} != 1 )); then
     exit 1
 fi
 app_path="${app_paths[0]}"
+python3 scripts/verify-streamgram.py "${app_path}"
 app_bundle_name="$(basename "${app_path}")"
 
 built_version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "${app_path}/Info.plist")"
@@ -107,13 +109,14 @@ trap 'rm -rf "${package_root}"' EXIT
 mkdir -p "${package_root}/Payload"
 ditto "${app_path}" "${package_root}/Payload/${app_bundle_name}"
 
-ipa_path="${output_directory}/nuvio-${version}-enhanced-${configuration_slug}.ipa"
-temporary_ipa="${package_root}/nuvio-${version}-enhanced-${configuration_slug}.ipa"
+ipa_path="${output_directory}/nuvio-streamgram-${version}-${configuration_slug}.ipa"
+temporary_ipa="${package_root}/nuvio-streamgram-${version}-${configuration_slug}.ipa"
 (
     cd "${package_root}"
     /usr/bin/zip -qry "${temporary_ipa}" Payload
 )
 unzip -tq "${temporary_ipa}"
 mv "${temporary_ipa}" "${ipa_path}"
+(cd "${output_directory}" && shasum -a 256 "$(basename "${ipa_path}")" > "$(basename "${ipa_path}").sha256")
 
 echo "Created ${ipa_path}"

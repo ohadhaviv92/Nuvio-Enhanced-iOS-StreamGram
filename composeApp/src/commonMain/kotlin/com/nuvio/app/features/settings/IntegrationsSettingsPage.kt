@@ -9,6 +9,8 @@ import androidx.compose.material.icons.rounded.Newspaper
 import androidx.compose.material.icons.rounded.Theaters
 import androidx.compose.foundation.lazy.LazyListScope
 import com.nuvio.app.features.discord.DiscordRpcPlatform
+import nuvio.composeapp.generated.resources.streamgram_title
+import nuvio.composeapp.generated.resources.streamgram_description
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_debrid
 import nuvio.composeapp.generated.resources.compose_settings_page_discord_rpc
@@ -40,6 +42,7 @@ internal fun LazyListScope.integrationsContent(
     onDiscordClick: () -> Unit,
     onUsenetClick: () -> Unit,
     onWebDavClick: () -> Unit,
+    onStreamGramClick: () -> Unit,
 ) {
     item {
         SettingsSection(
@@ -47,6 +50,16 @@ internal fun LazyListScope.integrationsContent(
             isTablet = isTablet,
         ) {
             SettingsGroup(isTablet = isTablet) {
+                if (com.nuvio.app.features.streamgram.EmbeddedStreamGramRegistry.state.value.supported) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.streamgram_title),
+                        description = stringResource(Res.string.streamgram_description),
+                        icon = Icons.Rounded.CloudQueue,
+                        isTablet = isTablet,
+                        onClick = onStreamGramClick,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 SettingsNavigationRow(
                     title = stringResource(Res.string.compose_settings_page_debrid),
                     description = stringResource(Res.string.settings_integrations_debrid_description),

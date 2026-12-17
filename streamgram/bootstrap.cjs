@@ -20,16 +20,26 @@ const versions = require('./versions.json');
 let app, startStreamGram, lastCommand = '', busy = false;
 let state = { status: 'stopped', version: versions.streamgram.version, node: process.version, pid: process.pid };
 let phase = 'initialize';
+let lastLoggedStatus = '';
 function publish(patch = {}) {
   state = { ...state, ...patch, updatedAt: Date.now(), rssMiB: Math.round(process.memoryUsage().rss / 1048576) };
   fs.writeFileSync(`${stateFile}.tmp`, JSON.stringify(state), { mode: 0o600 });
   fs.renameSync(`${stateFile}.tmp`, stateFile);
+  if (state.status !== lastLoggedStatus || patch.error) {
+    lastLoggedStatus = state.status;
+    const logFile = path.join(home, 'events.log');
+    let lines = [];
+    try { lines = fs.readFileSync(logFile, 'utf8').trim().split('\n'); } catch {}
+    lines.push(`${new Date().toISOString()} ${state.status}${patch.error ? `: ${patch.error}` : ''}`);
+    fs.writeFileSync(logFile, lines.slice(-80).join('\n') + '\n', { mode: 0o600 });
+  }
 }
 function errorMessage(error) {
   // Never surface Nest/Telegram errors containing session/account tokens to host logs.
   if (error?.code === 'EADDRINUSE' || String(error?.message).includes('EADDRINUSE')) return `Port ${port} is in use. Stop the other local server and restart.`;
   if (error?.code === 'EACCES' || error?.code === 'EPERM') return 'Access denied. Check app storage and Local Network permission.';
-  return `StreamGram failed during ${phase} (${error?.code || error?.name || 'error'}). Restart the app; check the bundled runtime and available memory.`;
+  const code = /^E[A-Z0-9_]{2,40}$/.test(error?.code || '') ? error.code : 'error';
+  return `StreamGram failed during ${phase} (${code}). Restart the app; check the bundled runtime and available memory.`;
 }
 function readAddon() {
   try {
@@ -40,7 +50,8 @@ function readAddon() {
 }
 function probe() {
   return new Promise(resolve => {
-    const request = http.get(`http://127.0.0.1:${port}/health`, { timeout: 2000 }, response => {
+    // Never reuse a socket from the Nest instance that was just closed.
+    const request = http.get(`http://127.0.0.1:${port}/health`, { timeout: 2000, agent: false }, response => {
       let body = '';
       response.on('data', chunk => { if (body.length < 8192) body += chunk; });
       response.on('end', () => {
@@ -63,13 +74,23 @@ async function start(began = performance.now()) {
   publish({ status: 'starting', error: null, manifestAvailable: false });
   app = await startStreamGram({ embedded: true });
   if (!await probe()) { await stop(); throw new Error('Health check failed'); }
-  publish({ status: 'running', startupSeconds: Math.round((performance.now() - began) / 10) / 100, ...readAddon() });
+  publish({ status: 'running', startupSeconds: Math.round((performance.now() - began) / 10) / 100,
+    listeningHost: app.getHttpServer().address()?.address, ...readAddon() });
 }
-async function command(action) {
+async function command(action, options = {}) {
   if (action === 'stop') await stop();
   else if (action === 'start') await start();
   else if (action === 'wake') {
     if (app && (!app.getHttpServer().listening || !await probe())) await stop();
+    await start();
+  } else if (action === 'setLan') {
+    await stop();
+    process.env.HOST = options.lan === true ? '0.0.0.0' : '127.0.0.1';
+    await start();
+  } else if (action === 'setAccount') {
+    if (typeof options.account !== 'string' || !/^[A-Za-z0-9_-]+$/.test(options.account)) throw new Error('Invalid account selection');
+    await stop();
+    process.env.STREAMGRAM_ADDON_ACCOUNT_TOKEN = options.account;
     await start();
   }
 }
@@ -113,7 +134,8 @@ async function initialize() {
       try { next = JSON.parse(fs.readFileSync(commandFile, 'utf8')); } catch {}
       if (next?.id && next.id !== lastCommand) {
         lastCommand = next.id;
-        await command(next.action);
+        await command(next.action, next);
+        publish({ commandId: lastCommand });
       }
       publish(app ? readAddon() : {});
     } catch (error) {

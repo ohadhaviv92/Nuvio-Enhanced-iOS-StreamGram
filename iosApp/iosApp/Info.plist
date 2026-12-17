@@ -54,7 +54,7 @@
 	<key>NSFaceIDUsageDescription</key>
 	<string>Use biometric authentication to unlock your primary Nuvio profile.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Nuvio connects to media servers on your local network.</string>
+	<string>Nuvio connects to media servers and optionally serves StreamGram setup and streams to devices on your local network while the app is active.</string>
 	<key>NSAppTransportSecurity</key>
 	<dict>
 		<key>NSAllowsArbitraryLoads</key>

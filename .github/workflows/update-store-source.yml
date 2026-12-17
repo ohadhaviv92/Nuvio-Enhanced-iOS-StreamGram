@@ -26,6 +26,7 @@ concurrency:
 
 jobs:
   update:
+    if: github.repository == 'luqmanfadlli/NuvioMobile-Enhanced'
     name: Update ${{ (inputs.prerelease || github.event.release.prerelease) && 'store-beta.json' || 'store.json' }}
     runs-on: ubuntu-latest
     env:

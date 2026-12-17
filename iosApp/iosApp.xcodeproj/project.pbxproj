@@ -15,6 +15,10 @@
 		00D03D91225651D5731ABC43 /* sherpa-onnx in Frameworks */ = {isa = PBXBuildFile; productRef = E603BFE30915ECF4124745D6 /* sherpa-onnx */; };
 		C775C0E7A7F486CE63FEB866 /* SubtitlePlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C2673A436033CC351728D43 /* SubtitlePlaybackTests.swift */; };
 		E13BB6F776079BECB1C385AE /* styled.ass in Resources */ = {isa = PBXBuildFile; fileRef = 392AF87E6B301A2EF4CDCAC6 /* styled.ass */; };
+        535447000000000000000001 /* NodeMobile in Frameworks */ = {isa = PBXBuildFile; fileRef = 535447000000000000000010; };
+        535447000000000000000002 /* NodeMobile in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 535447000000000000000010; settings = { ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy,); }; };
+        535447000000000000000003 /* StreamGram in Resources */ = {isa = PBXBuildFile; fileRef = 535447000000000000000011; };
+        535447000000000000000004 /* NuvioNodeCrypto.c in Sources */ = {isa = PBXBuildFile; fileRef = 535447000000000000000012; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -46,6 +50,7 @@
 			name = "Embed App Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+        535447000000000000000020 /* Embed StreamGram Node Runtime */ = {isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 10; files = (535447000000000000000002,); name = "Embed StreamGram Node Runtime"; runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +62,9 @@
 		85E7C6938899908633B6C313 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
 		C03DCA453987565BAD7AB5BA /* video.mp4 */ = {isa = PBXFileReference; includeInIndex = 1; path = video.mp4; sourceTree = "<group>"; };
 		E27F0F006756F30DE4E82AEC /* captions.srt */ = {isa = PBXFileReference; includeInIndex = 1; path = captions.srt; sourceTree = "<group>"; };
+        535447000000000000000010 /* NodeMobile.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = ../build/streamgram/NodeMobile.xcframework; sourceTree = "<group>"; };
+        535447000000000000000011 /* StreamGram */ = {isa = PBXFileReference; lastKnownFileType = folder; path = ../build/streamgram/StreamGram; sourceTree = "<group>"; };
+        535447000000000000000012 /* NuvioNodeCrypto.c */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.c; path = ../streamgram/crypto/NuvioNodeCrypto.c; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -112,6 +120,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                535447000000000000000001,
 				7397CF462F80FE3A00AC0F84 /* MPVKit in Frameworks */,
 				00D03D91225651D5731ABC43 /* sherpa-onnx in Frameworks */,
 			);
@@ -131,6 +140,7 @@
 		4BD16EE0A246E7EC8E40D563 = {
 			isa = PBXGroup;
 			children = (
+				535447000000000000000030 /* StreamGram Runtime */,
 				69649F6DF5D3AF53A24CA9C3 /* Configuration */,
 				A2F97F59D21EB4D4B662C8D1 /* iosApp */,
 				0A1B2C3D4E5F60718293A4B6 /* DownloadsWidgetExtension */,
@@ -187,6 +197,7 @@
 			path = iosAppTests;
 			sourceTree = "<group>";
 		};
+        535447000000000000000030 /* StreamGram Runtime */ = {isa = PBXGroup; children = (535447000000000000000010, 535447000000000000000011, 535447000000000000000012,); name = "StreamGram Runtime"; sourceTree = "<group>"; };
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
@@ -238,6 +249,7 @@
 				79E42700D221AF24510E3E09 /* Sources */,
 				B8D8368DBB6E1F38F403E5AA /* Frameworks */,
 				0A1B2C3D4E5F60718293A4BC /* Embed App Extensions */,
+                535447000000000000000020 /* Embed StreamGram Node Runtime */,
 				2DAFDB313E32F227766A2072 /* Resources */,
 			);
 			buildRules = (
@@ -312,6 +324,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                535447000000000000000003,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -369,6 +382,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+                535447000000000000000004,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -566,6 +580,7 @@
 					"-lresolv",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shontimedia.nuvio.streamgram;
+                SWIFT_OBJC_BRIDGING_HEADER = ../streamgram/crypto/NuvioNodeCrypto.h;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
@@ -616,6 +631,7 @@
 					"-lresolv",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.shontimedia.nuvio.streamgram;
+                SWIFT_OBJC_BRIDGING_HEADER = ../streamgram/crypto/NuvioNodeCrypto.h;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";

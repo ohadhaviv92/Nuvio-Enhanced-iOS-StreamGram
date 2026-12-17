@@ -55,12 +55,12 @@ class EmbeddedServerTest(unittest.TestCase):
             "NUVIO_SG_TEST_BINDING": str(BINDING), "NODE_PATH": str(self.home / "test-modules"),
         }, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
-    def state(self, expected):
+    def state(self, expected, command_id=None):
         deadline = time.monotonic() + 20
         while time.monotonic() < deadline:
             try:
                 state = json.loads((self.home / "state.json").read_text())
-                if state["status"] == expected:
+                if state["status"] == expected and (command_id is None or state.get("commandId") == command_id):
                     return state
                 if state["status"] == "failed" and expected != "failed":
                     self.fail(str(state))
@@ -69,10 +69,12 @@ class EmbeddedServerTest(unittest.TestCase):
             time.sleep(0.1)
         self.fail(f"Timed out waiting for {expected}")
 
-    def command(self, action):
+    def command(self, action, **options):
+        command_id = str(uuid.uuid4())
         temporary = self.home / "command.tmp"
-        temporary.write_text(json.dumps({"id": str(uuid.uuid4()), "action": action}))
+        temporary.write_text(json.dumps({"id": command_id, "action": action, **options}))
         temporary.replace(self.home / "command.json")
+        return command_id
 
     def get(self, route):
         with urllib.request.urlopen(f"http://127.0.0.1:{self.port}{route}", timeout=3) as response:
@@ -95,6 +97,12 @@ class EmbeddedServerTest(unittest.TestCase):
         self.assertIn("stream", manifest["resources"])
         exported = json.loads((self.home / "addon.json").read_text())
         self.assertEqual(exported["manifestUrl"], f"http://127.0.0.1:{self.port}/{token}/manifest.json")
+        command_id = self.command("setLan", lan=True)
+        self.assertEqual(self.state("running", command_id)["listeningHost"], "0.0.0.0")
+        command_id = self.command("setLan", lan=False)
+        self.assertEqual(self.state("running", command_id)["listeningHost"], "127.0.0.1")
+        command_id = self.command("setAccount", account=token)
+        self.assertTrue(self.state("running", command_id)["manifestAvailable"])
         self.command("stop")
         self.state("stopped")
         self.assertFalse((self.home / "addon.json").exists())
@@ -107,6 +115,7 @@ class EmbeddedServerTest(unittest.TestCase):
         self.launch()
         self.state("running")
         self.assertEqual(json.loads((data / "config.json").read_text())["users"], config["users"])
+        self.assertNotIn(token, (self.home / "events.log").read_text())
 
     def test_port_conflict_is_reported(self):
         with socket.socket() as server:

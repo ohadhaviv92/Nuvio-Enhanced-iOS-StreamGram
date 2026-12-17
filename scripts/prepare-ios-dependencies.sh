@@ -3,6 +3,7 @@
 set -euo pipefail
 
 repository_root="$(cd "$(dirname "$0")/.." && pwd -P)"
+python3 "${repository_root}/scripts/prepare-streamgram.py"
 engine_version=0.1.9
 engine_checksum=6162664b17c04c427324c6a7e8bc988b1394f2bc6d0e65218f2f04d69877bb26
 engine_root="${NUVIO_ENGINE_ROOT:-${repository_root}/../nuvio-engine}"

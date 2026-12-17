@@ -1,9 +1,9 @@
 # Nuvio StreamGram iOS fork
 
-This fork is preparing bundled StreamGram hosting for iPhone/iPad. The isolated
-compatibility app is implemented; production settings, addon integration and
-releases are pending the required real-device runtime check. See
-[build instructions and implementation status](STREAMGRAM-IOS.md).
+This fork bundles StreamGram hosting in Nuvio Enhanced for iPhone/iPad.
+Open **Settings → Integrations → StreamGram** to enable it and link Telegram.
+The physical-device runtime gate passed; full integrated IPA validation is in progress.
+See [build instructions, validation status and release workflow](STREAMGRAM-IOS.md).
 
 <div align="center">
 

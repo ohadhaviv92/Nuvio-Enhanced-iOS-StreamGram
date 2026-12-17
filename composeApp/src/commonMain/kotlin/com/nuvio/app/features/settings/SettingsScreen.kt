@@ -129,6 +129,7 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.PlaybackP2p -> P2pSettingsRepository.isVisible
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
+        SettingsPage.StreamGram -> com.nuvio.app.features.streamgram.EmbeddedStreamGramRegistry.state.value.supported
         SettingsPage.PlaybackBuffer -> !isIos
         else -> true
     }
@@ -834,6 +835,7 @@ private fun MobileSettingsScreen(
                     onCatalogsClick = onCatalogsClick,
                     onCollectionsClick = onCollectionsClick,
                 )
+                SettingsPage.StreamGram -> streamGramSettingsContent(isTablet = false)
                 SettingsPage.Usenet -> usenetSettingsContent(
                     isTablet = false,
                     onSortingClick = { onPageChange(SettingsPage.UsenetSorting) },
@@ -884,6 +886,7 @@ private fun MobileSettingsScreen(
                     onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                     onUsenetClick = { onPageChange(SettingsPage.Usenet) },
                     onWebDavClick = { onPageChange(SettingsPage.WebDav) },
+                    onStreamGramClick = { onPageChange(SettingsPage.StreamGram) },
                 )
                 SettingsPage.Debrid -> debridSettingsContent(
                     isTablet = false,
@@ -1316,6 +1319,7 @@ private fun TabletSettingsScreen(
                         onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
                         onCollectionsClick = onCollectionsClick,
                     )
+                    SettingsPage.StreamGram -> streamGramSettingsContent(isTablet = true)
                     SettingsPage.Usenet -> usenetSettingsContent(
                         isTablet = true,
                         onSortingClick = { openInlinePage(SettingsPage.UsenetSorting) },
@@ -1366,6 +1370,7 @@ private fun TabletSettingsScreen(
                         onDiscordClick = { onPageChange(SettingsPage.DiscordRpc) },
                         onUsenetClick = { onPageChange(SettingsPage.Usenet) },
                         onWebDavClick = { onPageChange(SettingsPage.WebDav) },
+                        onStreamGramClick = { onPageChange(SettingsPage.StreamGram) },
                     )
                     SettingsPage.Debrid -> debridSettingsContent(
                         isTablet = true,

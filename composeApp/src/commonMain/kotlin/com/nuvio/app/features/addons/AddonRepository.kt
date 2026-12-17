@@ -7,6 +7,8 @@ import com.nuvio.app.core.logging.InAppLogger
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.core.sync.putSyncOriginClientId
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.streamgram.EmbeddedStreamGramRegistry
+import com.nuvio.app.features.streamgram.isEmbeddedStreamGramUrl
 import io.github.jan.supabase.postgrest.postgrest
 import io.github.jan.supabase.postgrest.query.Order
 import io.github.jan.supabase.postgrest.rpc
@@ -67,6 +69,21 @@ object AddonRepository {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val _uiState = MutableStateFlow(AddonsUiState())
     val uiState: StateFlow<AddonsUiState> = _uiState.asStateFlow()
+
+    /** Device-local addon: the private loopback token is never persisted or cloud-synced. */
+    internal suspend fun syncEmbeddedStreamGramAddon(manifestUrl: String?) {
+        require(manifestUrl == null || isEmbeddedStreamGramUrl(manifestUrl))
+        _uiState.update { current -> current.copy(addons = current.addons.filterNot {
+            isEmbeddedStreamGramUrl(it.manifestUrl) && it.manifestUrl != manifestUrl
+        }) }
+        if (manifestUrl == null || _uiState.value.addons.any { it.manifestUrl == manifestUrl }) return
+        val manifest = AddonManifestParser.parse(manifestUrl, fetchAddonResponseText(manifestUrl))
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        _uiState.update { current ->
+            if (current.addons.any { it.manifestUrl == manifestUrl }) current
+            else current.copy(addons = current.addons + ManagedAddon(manifestUrl = manifestUrl, manifest = manifest))
+        }
+    }
 
     private var initialized = false
     private var pulledFromServer = false
@@ -282,7 +299,7 @@ object AddonRepository {
             InAppLogger.warn("Addons/Repository", "addAddon blocked because active profile uses primary addons")
             return AddAddonResult.Error(getString(Res.string.profile_primary_addons_required))
         }
-        log.i { "addAddon() — rawUrl=$rawUrl" }
+        log.i { "addAddon() — rawUrl=${InAppLogger.redactUrl(rawUrl)}" }
         InAppLogger.info("Addons/Repository", "addAddon rawUrl=${InAppLogger.redactUrl(rawUrl)}")
         val manifestUrl = try {
             normalizeManifestUrl(rawUrl)
@@ -339,11 +356,15 @@ object AddonRepository {
     }
 
     fun removeAddon(manifestUrl: String) {
+        if (isEmbeddedStreamGramUrl(manifestUrl)) {
+            EmbeddedStreamGramRegistry.setAddonEnabled(false)
+            return
+        }
         if (isUsingPrimaryAddonsFromSecondaryProfile()) {
             InAppLogger.warn("Addons/Repository", "removeAddon blocked because active profile uses primary addons")
             return
         }
-        log.i { "removeAddon() — $manifestUrl" }
+        log.i { "removeAddon() — ${InAppLogger.redactUrl(manifestUrl)}" }
         var changed = false
         _uiState.update { current ->
             val updatedAddons = current.addons.filterNot { it.manifestUrl == manifestUrl }
@@ -386,6 +407,10 @@ object AddonRepository {
     }
 
     fun setAddonEnabled(manifestUrl: String, enabled: Boolean) {
+        if (isEmbeddedStreamGramUrl(manifestUrl)) {
+            EmbeddedStreamGramRegistry.setAddonEnabled(enabled)
+            return
+        }
         if (isUsingPrimaryAddonsFromSecondaryProfile()) {
             InAppLogger.warn("Addons/Repository", "setAddonEnabled blocked because active profile uses primary addons")
             return
@@ -488,6 +513,7 @@ object AddonRepository {
         }
         val profileId = currentProfileId
         val addons = _uiState.value.addons
+            .filterNot { isEmbeddedStreamGramUrl(it.manifestUrl) }
             .distinctBy { it.manifestUrl }
             .mapIndexed { index, addon ->
                 AddonPushItem(
@@ -549,7 +575,7 @@ object AddonRepository {
     }
 
     private fun persist() {
-        val addons = _uiState.value.addons
+        val addons = _uiState.value.addons.filterNot { isEmbeddedStreamGramUrl(it.manifestUrl) }
         AddonStorage.saveInstalledAddonUrls(
             currentProfileId,
             dedupeManifestUrls(addons.map { it.manifestUrl }),

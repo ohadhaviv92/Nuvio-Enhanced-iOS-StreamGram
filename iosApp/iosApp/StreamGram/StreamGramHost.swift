@@ -2,14 +2,32 @@ import Foundation
 import SwiftUI
 import Darwin
 
-/// Compatibility harness only. Production integration waits for the real-device gate.
+/// One embedded Node instance per process, shared by the app and compatibility target.
 @MainActor
 final class StreamGramHost: ObservableObject {
     static let shared = StreamGramHost()
     @Published private(set) var status = "stopped"
-    @Published private(set) var diagnostics = "Ready for the compatibility test."
+    @Published private(set) var diagnostics = "StreamGram is stopped. Enable it to start the bundled server."
     @Published private(set) var failure: String?
     @Published private(set) var manifestAvailable = false
+    @Published private(set) var enabled = UserDefaults.standard.bool(forKey: "StreamGram.enabled")
+    @Published private(set) var useAddon = UserDefaults.standard.object(forKey: "StreamGram.useAddon") as? Bool ?? true
+    @Published private(set) var lanEnabled = UserDefaults.standard.object(forKey: "StreamGram.lan") as? Bool ?? (Bundle.main.bundleIdentifier?.hasSuffix(".poc") == true)
+    @Published var showSetup = false
+    @Published var showNotices = false
+    let bundledVersion: String = {
+        guard let url = Bundle.main.url(forResource: "versions", withExtension: "json", subdirectory: "StreamGram"),
+              let data = try? Data(contentsOf: url),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              let server = json["streamgram"] as? [String: Any],
+              let version = server["version"] as? String else { return "Unavailable" }
+        return version
+    }()
+    private(set) var manifestURL: String?
+    private(set) var addonStatus = "no-account"
+    private(set) var accounts: [[String: String]] = []
+    private(set) var selectedAccount = UserDefaults.standard.string(forKey: "StreamGram.account") ?? ""
+    var onUpdate: (() -> Void)?
     let setupURL = URL(string: "http://127.0.0.1:8770/")!
     private var launched = false
     private var wantsRunning = false
@@ -30,6 +48,9 @@ final class StreamGramHost: ObservableObject {
     }
 
     func start() {
+        enabled = true
+        UserDefaults.standard.set(true, forKey: "StreamGram.enabled")
+        defer { onUpdate?() }
         wantsRunning = true
         if launched {
             if status == "failed" { failure = "Close and reopen the app to retry runtime initialization." }
@@ -56,7 +77,8 @@ final class StreamGramHost: ObservableObject {
             typealias NodeStart = @convention(c) (Int32, UnsafeMutablePointer<UnsafeMutablePointer<CChar>?>?) -> Int32
             let run = unsafeBitCast(symbol, to: NodeStart.self)
             setenv("NUVIO_SG_DATA", home.path, 1)
-            setenv("NUVIO_SG_LAN", "1", 1)
+            setenv("NUVIO_SG_LAN", lanEnabled ? "1" : "0", 1)
+            setenv("STREAMGRAM_ADDON_ACCOUNT_TOKEN", selectedAccount, 1)
             launched = true // Node may only be initialized once per process.
             status = "starting"
             failure = nil
@@ -82,6 +104,7 @@ final class StreamGramHost: ObservableObject {
                     StreamGramHost.shared.timer?.invalidate()
                     StreamGramHost.shared.status = "failed"
                     StreamGramHost.shared.failure = "Node stopped (\(code)). Close and reopen the app to retry."
+                    StreamGramHost.shared.onUpdate?()
                 }
             }
             thread.name = "StreamGram Node.js"
@@ -97,12 +120,38 @@ final class StreamGramHost: ObservableObject {
     }
 
     func stop() {
+        enabled = false
+        UserDefaults.standard.set(false, forKey: "StreamGram.enabled")
         wantsRunning = false
+        manifestURL = nil
         if launched { status = "stopping"; send("stop") }
+        onUpdate?()
+    }
+
+    func setUseAddon(_ value: Bool) {
+        useAddon = value
+        UserDefaults.standard.set(value, forKey: "StreamGram.useAddon")
+        onUpdate?()
+    }
+
+    func setLAN(_ value: Bool) {
+        lanEnabled = value
+        UserDefaults.standard.set(value, forKey: "StreamGram.lan")
+        if launched && enabled { status = "starting"; send("setLan", values: ["lan": value]) }
+        onUpdate?()
+    }
+
+    func selectAccount(_ id: String) {
+        guard accounts.contains(where: { $0["id"] == id }) else { return }
+        selectedAccount = id
+        UserDefaults.standard.set(id, forKey: "StreamGram.account")
+        if launched && enabled { status = "starting"; send("setAccount", values: ["account": id]) }
+        onUpdate?()
     }
 
     func foreground() {
         if wantsRunning && launched { send("wake") }
+        else if enabled && !launched { start() }
     }
 
     func background() {
@@ -111,10 +160,13 @@ final class StreamGramHost: ObservableObject {
         refresh()
     }
 
-    private func send(_ action: String) {
+    private func send(_ action: String, values: [String: Any] = [:]) {
         guard let home = dataDirectory else { return }
         do {
-            let data = try JSONSerialization.data(withJSONObject: ["id": UUID().uuidString, "action": action])
+            var command = values
+            command["id"] = UUID().uuidString
+            command["action"] = action
+            let data = try JSONSerialization.data(withJSONObject: command)
             try data.write(to: home.appendingPathComponent("command.json"), options: .atomic)
         } catch { failure = "Cannot write the local server command. Check app storage." }
     }
@@ -126,20 +178,51 @@ final class StreamGramHost: ObservableObject {
         status = state.status
         failure = state.error
         manifestAvailable = state.manifestAvailable ?? false
+        addonStatus = state.addonStatus ?? "no-account"
+        manifestURL = nil
+        if status == "running", manifestAvailable,
+           let export = try? Data(contentsOf: home.appendingPathComponent("addon.json")),
+           let object = try? JSONSerialization.jsonObject(with: export) as? [String: Any],
+           let raw = object["manifestUrl"] as? String,
+           let original = URLComponents(string: raw) {
+            let parts = original.path.split(separator: "/")
+            if parts.count == 2 && parts.last == "manifest.json" {
+                var local = URLComponents()
+                local.scheme = "http"
+                local.host = "127.0.0.1"
+                local.port = 8770
+                local.percentEncodedPath = original.percentEncodedPath
+                manifestURL = local.string
+            }
+        }
+        if let config = try? Data(contentsOf: home.appendingPathComponent("data/config.json")),
+           let object = try? JSONSerialization.jsonObject(with: config) as? [String: Any],
+           let users = object["users"] as? [String: [String: Any]] {
+            accounts = users.keys.sorted().enumerated().map { index, id in
+                let name = users[id]?["name"] as? String ?? ""
+                let phone = users[id]?["phone"] as? String ?? ""
+                let label = !name.isEmpty ? name : !phone.isEmpty ? "Telegram •••\(phone.suffix(4))" : "Account \(index + 1)"
+                return ["id": id, "label": label]
+            }
+        }
         var lines = ["StreamGram \(state.version ?? "unknown") · Node \(state.node ?? "unknown")"]
         if let seconds = state.startupSeconds { lines.append("Startup: \(seconds) seconds") }
         if let memory = state.rssMiB { lines.append("Process RSS: \(memory) MiB (includes the app)") }
         if let crypto = state.crypto { lines.append("AES: \(crypto.status) · IGE \(crypto.igeMiBPerSecond) MiB/s") }
         lines.append("Addon: \(state.addonStatus ?? "no-account")")
+        if let events = try? String(contentsOf: home.appendingPathComponent("events.log"), encoding: .utf8) {
+            lines.append(contentsOf: events.split(separator: "\n").suffix(12).map(String.init))
+        }
         diagnostics = lines.joined(separator: "\n")
+        onUpdate?()
     }
 
     private enum HostError: LocalizedError {
         case missingResources, missingRuntime
         var errorDescription: String? {
             switch self {
-            case .missingResources: return "Bundled StreamGram is missing. Run scripts/prepare-streamgram.py and rebuild."
-            case .missingRuntime: return "The iOS Node runtime or linked crypto bridge is missing. Rebuild the app with its embedded frameworks."
+            case .missingResources: return "Bundled StreamGram is missing. Reinstall the complete Nuvio StreamGram IPA."
+            case .missingRuntime: return "The bundled server runtime could not load. Reinstall the complete Nuvio StreamGram IPA."
             }
         }
     }

@@ -117,7 +117,8 @@ object InAppLogger {
             val rest = withoutQuery.drop(schemeSeparator + 3)
             val slashIndex = rest.indexOf('/')
             val authority = if (slashIndex >= 0) rest.take(slashIndex) else rest
-            val path = if (slashIndex >= 0) rest.drop(slashIndex) else ""
+            val rawPath = if (slashIndex >= 0) rest.drop(slashIndex) else ""
+            val path = if (authority.substringAfter('@') in setOf("127.0.0.1:8770", "localhost:8770") && rawPath.isNotEmpty()) "/<private>" else rawPath
             prefix + authority.substringAfter('@') + path
         } else {
             withoutQuery

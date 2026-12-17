@@ -6,12 +6,14 @@ on:
     paths:
       - 'streamgram/**'
       - 'iosApp/StreamGramPoC/**'
+      - 'iosApp/iosApp/StreamGram/StreamGramHost.swift'
       - 'scripts/*streamgram*'
       - '.github/workflows/streamgram-poc.yml'
   pull_request:
     paths:
       - 'streamgram/**'
       - 'iosApp/StreamGramPoC/**'
+      - 'iosApp/iosApp/StreamGram/StreamGramHost.swift'
       - 'scripts/*streamgram*'
       - '.github/workflows/streamgram-poc.yml'
 

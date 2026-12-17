@@ -2,7 +2,7 @@
 { archiveVersion = 1; classes = {}; objectVersion = 56; objects = {
 00000000000000000000000A = { isa = PBXFileReference; path = "StreamGramPoC.swift"; lastKnownFileType = sourcecode.swift; sourceTree = "<group>"; };
 000000000000000000000014 = { isa = PBXBuildFile; fileRef = 00000000000000000000000A; };
-00000000000000000000000B = { isa = PBXFileReference; path = "StreamGramHost.swift"; lastKnownFileType = sourcecode.swift; sourceTree = "<group>"; };
+00000000000000000000000B = { isa = PBXFileReference; path = "../iosApp/StreamGram/StreamGramHost.swift"; lastKnownFileType = sourcecode.swift; sourceTree = "<group>"; };
 000000000000000000000015 = { isa = PBXBuildFile; fileRef = 00000000000000000000000B; };
 00000000000000000000000C = { isa = PBXFileReference; path = "../../streamgram/crypto/NuvioNodeCrypto.c"; lastKnownFileType = sourcecode.c.c; sourceTree = "<group>"; };
 000000000000000000000016 = { isa = PBXBuildFile; fileRef = 00000000000000000000000C; };

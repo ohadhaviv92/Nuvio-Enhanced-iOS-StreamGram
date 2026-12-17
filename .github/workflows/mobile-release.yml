@@ -63,6 +63,7 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.repository == 'luqmanfadlli/NuvioMobile-Enhanced'
     name: Prepare ${{ inputs.mode }} release
     runs-on: ubuntu-latest
     outputs:
