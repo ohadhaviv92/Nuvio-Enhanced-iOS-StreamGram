@@ -74,6 +74,7 @@ object EmbeddedStreamGramRegistry {
     }
 
     fun register(nativeBridge: EmbeddedStreamGramNativeBridge) {
+        AddonRepository.enableEmbeddedStreamGramSupport()
         bridge = nativeBridge
         _state.update { it.copy(supported = true) }
     }
