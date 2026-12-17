@@ -95,14 +95,27 @@ and rerun the gate. StreamGram updates ship in a new IPA, never inside the app.
   synthetic account manifest, stop/wake the host, retain a synthetic session
   over process relaunch, and report a port conflict.
 - PASS: built-app resource verification and IPA archive integrity.
-- NOT RUN: signed IPA installation, physical-device startup, real Telegram linking,
+- PASS: GitHub Actions compatibility workflow builds/verifies the IPA and uploads
+  the IPA/checksum artifact from commit fadab4f0711959d487dba9f960c85e18bbfed296.
+- PASS: PoC IPA transferred over USB, imported and launched using the user's
+  existing LiveContainer installation on iPhone 17 / iOS 27.2.1.
+- PASS: physical-device Node 24 and native AES self-test; startup 0.7 seconds,
+  process RSS 152 MiB initially / 224 MiB after setup. The single-sample IGE
+  self-test reported 1005 MiB/s; this is not sustained streaming throughput.
+- PASS: physical-device `/health` and bundled setup return HTTP 200 through USB
+  forwarding. This verifies device HTTP serving, not Wi-Fi permission behavior.
+- NOT RUN: real Telegram linking, physical-device account manifest/stream results,
   device LAN permission/access, device suspension/recovery, real stream playback,
   memory pressure and older supported iPhone/iPad measurements.
 
 The connected iPhone is paired and in Developer Mode. No valid code-signing
 identity or provisioning profile is currently configured in the build environment.
-The PoC IPA is ready for signing/sideloading. Simulator synthetic-account tests
-do not verify Telegram authentication or usable media streams.
+The user chose LiveContainer, which imported the unsigned IPA successfully.
+LiveContainer's plus button can also import the IPA from its Documents folder.
+The prototype's guest container is separate from the existing Nuvio guest.
+Simulator synthetic-account tests do not verify Telegram authentication or
+usable media streams. LiveContainer validation must not be represented as
+validation of an independently signed app installed directly by iOS.
 
 ## Physical-device gate procedure
 
