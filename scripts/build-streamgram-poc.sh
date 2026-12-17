@@ -24,5 +24,5 @@ ipa="$root/build/streamgram-ipa/streamgram-poc-0.1.0.ipa"
 rm -f "$ipa"
 (cd "$stage" && /usr/bin/zip -qry "$ipa" Payload)
 unzip -tq "$ipa"
-shasum -a 256 "$ipa" > "$ipa.sha256"
+(cd "$(dirname "$ipa")" && shasum -a 256 "$(basename "$ipa")" > "$(basename "$ipa").sha256")
 printf 'Created %s\n' "$ipa"
