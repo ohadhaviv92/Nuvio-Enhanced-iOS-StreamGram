@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Exercise the real packaged Nest server and CommonCrypto adapter on macOS."""
 import json
+import base64
+import importlib.util
 import os
 from pathlib import Path
 import shutil
@@ -16,6 +18,23 @@ ROOT = Path(__file__).resolve().parents[1]
 RESOURCES = ROOT / "build/streamgram/StreamGram"
 BINDING = ROOT / "build/streamgram/nuvio_cifrante.node"
 PLATFORM = subprocess.check_output(["node", "-p", "process.platform + '-' + process.arch"], text=True).strip()
+config_spec = importlib.util.spec_from_file_location("runtime_config", ROOT / "scripts/validate-ios-runtime-config.py")
+runtime_config = importlib.util.module_from_spec(config_spec)
+config_spec.loader.exec_module(runtime_config)
+
+
+class RuntimeConfigurationTest(unittest.TestCase):
+    def test_missing_backend_configuration_cannot_produce_a_full_ipa(self):
+        with self.assertRaisesRegex(ValueError, "cannot log in"):
+            runtime_config.validate({})
+
+    def test_privileged_key_cannot_be_bundled(self):
+        payload = base64.urlsafe_b64encode(json.dumps({"role": "service_role"}).encode()).decode().rstrip("=")
+        with self.assertRaisesRegex(ValueError, "Never bundle"):
+            runtime_config.validate({"NUVIO_SUPABASE_URL": "https://example.com", "NUVIO_SUPABASE_ANON_KEY": f"header.{payload}.signature"})
+
+    def test_public_configuration_is_accepted(self):
+        runtime_config.validate({"NUVIO_SUPABASE_URL": "https://example.com", "NUVIO_SUPABASE_ANON_KEY": "sb_publishable_public-client-key"})
 
 
 def free_port():

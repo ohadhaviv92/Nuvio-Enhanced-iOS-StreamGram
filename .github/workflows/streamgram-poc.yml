@@ -8,6 +8,7 @@ on:
       - 'iosApp/StreamGramPoC/**'
       - 'iosApp/iosApp/StreamGram/StreamGramHost.swift'
       - 'scripts/*streamgram*'
+      - 'scripts/validate-ios-runtime-config.py'
       - '.github/workflows/streamgram-poc.yml'
   pull_request:
     paths:
@@ -15,6 +16,7 @@ on:
       - 'iosApp/StreamGramPoC/**'
       - 'iosApp/iosApp/StreamGram/StreamGramHost.swift'
       - 'scripts/*streamgram*'
+      - 'scripts/validate-ios-runtime-config.py'
       - '.github/workflows/streamgram-poc.yml'
 
 permissions:

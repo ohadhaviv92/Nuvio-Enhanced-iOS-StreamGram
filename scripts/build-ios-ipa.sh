@@ -29,6 +29,7 @@ if [[ ! "${version}" =~ ^[0-9A-Za-z][0-9A-Za-z._-]*$ ]]; then
 fi
 
 cd "${repository_root}"
+python3 scripts/validate-ios-runtime-config.py
 python3 scripts/prepare-streamgram.py
 build_environment=(
     env

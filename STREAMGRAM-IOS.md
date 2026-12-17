@@ -78,6 +78,12 @@ SDK 27 builds retain Enhanced’s newer fold/vertical-bar hooks. Desktop host
 tests use Node 22.22.2. The Gradle project also needs a valid Android SDK location
 while configuring the multiplatform build (`ANDROID_HOME` or `sdk.dir`).
 
+Create an ignored `local.properties` (or set equivalent environment variables)
+with `NUVIO_SUPABASE_URL` and `NUVIO_SUPABASE_ANON_KEY` from the Nuvio backend's
+public client configuration. These are required for Nuvio login/catalogs; use a
+publishable/anon key, never a service-role/secret key. The build now refuses to
+produce a full IPA with missing or privileged client configuration.
+
 ```sh
 scripts/prepare-ios-dependencies.sh
 python3 scripts/test-streamgram.py
@@ -119,8 +125,10 @@ and full app use separate data containers.
   AltStore/SideStore feed publication has not been added; upstream feeds do not
   describe this fork. Do not publish a build as device-validated until the
   release IPA itself passes the remaining checklist.
-- Optional runtime properties can be provided with the existing
-  `NUVIO_LOCAL_PROPERTIES_BASE64` repository secret. Signing secrets are not needed.
+- The `NUVIO_LOCAL_PROPERTIES_BASE64` repository secret is required for the
+  public Nuvio backend client configuration. It is configured for this fork.
+  Optional provider keys can use the same properties file. Signing secrets are
+  not needed. The backend client values are never printed in build checks.
 
 ## Validation on 2026-12-17
 
@@ -130,7 +138,8 @@ Runtime gate completed before production settings were added:
 - PASS: embedded iOS Node 24, native AES correctness/backend and bundled setup.
 - PASS: real-server desktop tests: setup/health, synthetic account manifest,
   stop/wake, persistence across process relaunch, port conflict, LAN rebinding,
-  account selection and event-log credential exclusion.
+  account selection and event-log credential exclusion; missing backend and
+  privileged-key rejection, plus public-client configuration acceptance.
 - PASS: GitHub compatibility CI builds/verifies/uploads the IPA and checksum.
 - PASS: PoC IPA imported/launched in the user's LiveContainer on iPhone 17,
   iOS 27.2.1. Observed startup 0.7 seconds; process RSS 152 MiB initially,
@@ -142,7 +151,13 @@ Runtime gate completed before production settings were added:
 - PASS: physical-device stop/wake restored the real linked account and addon.
 - PASS: full app's integrated Kotlin code compiles for arm64 iOS hardware.
 - PASS: the shared Swift host also builds after production integration.
-- IN PROGRESS: complete integrated IPA build and full-app device playback checks.
+- PASS: complete integrated Debug IPA build, bundle/integrity verification,
+  and LiveContainer import alongside the existing Nuvio app.
+- FOUND/FIXED: the first integrated test IPA omitted the public Nuvio backend
+  configuration, breaking login/catalogs. The corrected build uses the working
+  workspace client configuration; backend health returned HTTP 200. A new
+  preflight and tests prevent missing/privileged keys from being packaged.
+- IN PROGRESS: corrected full-app login/catalog/playback checks and Release IPA.
   New UIKit hooks are guarded for SDK 26 compatibility, while the canonical
   release workflow uses the official `xcode-27` runner with Xcode 27.1.
 - PASS: three focused Kotlin tests for loopback URL policy, path credential

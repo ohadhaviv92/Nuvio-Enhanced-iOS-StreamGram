@@ -44,11 +44,12 @@ jobs:
           distribution: temurin
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Configure optional runtime properties
-        if: env.RELEASE_PROPERTIES_BASE64 != ''
+      - name: Configure Nuvio public client settings
         run: |
+          test -n "$RELEASE_PROPERTIES_BASE64" || { echo 'Configure NUVIO_LOCAL_PROPERTIES_BASE64 with the public Nuvio backend URL and publishable/anon key.' >&2; exit 1; }
           printf '%s' "$RELEASE_PROPERTIES_BASE64" | base64 --decode > local.properties
           sed -i '' -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
+          python3 scripts/validate-ios-runtime-config.py
       - name: Configure hosted-runner memory
         run: |
           mkdir -p ~/.gradle
