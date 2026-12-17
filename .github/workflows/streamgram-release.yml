@@ -62,6 +62,8 @@ jobs:
           PROPERTIES
       - name: Prepare pinned dependencies
         run: scripts/prepare-ios-dependencies.sh
+      - name: Test local addon and release policy
+        run: scripts/test-streamgram-policy.sh
       - name: Build and verify complete unsigned IPA
         run: scripts/build-ios-ipa.sh
       - uses: actions/upload-artifact@v4

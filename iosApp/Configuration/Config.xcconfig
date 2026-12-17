@@ -4,3 +4,7 @@ TEAM_ID=
 
 PRODUCT_NAME=Nuvio StreamGram
 PRODUCT_BUNDLE_IDENTIFIER=com.shontimedia.nuvio.streamgram
+
+// Compile newer UIKit hooks only when their SDK declarations are present.
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphoneos27*] = $(inherited) NUVIO_HAS_IOS27_SDK
+SWIFT_ACTIVE_COMPILATION_CONDITIONS[sdk=iphonesimulator27*] = $(inherited) NUVIO_HAS_IOS27_SDK

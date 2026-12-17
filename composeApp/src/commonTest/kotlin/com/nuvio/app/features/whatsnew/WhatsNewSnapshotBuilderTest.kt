@@ -558,6 +558,6 @@ class WhatsNewSnapshotBuilderTest {
             title = title,
             notes = notes,
             publishedAt = null,
-            releaseUrl = "https://github.com/luqmanfadlli/NuvioMobile-Enhanced/releases/tag/" + version,
+            releaseUrl = "https://github.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/releases/tag/" + version,
         )
 }

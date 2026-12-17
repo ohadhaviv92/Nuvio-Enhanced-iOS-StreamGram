@@ -39,6 +39,11 @@ build_environment=(
 if [[ -n "${NUVIO_KOTLIN_NATIVE_JVMARGS:-}" ]]; then
     build_environment+=("ORG_GRADLE_PROJECT_kotlin.native.jvmArgs=${NUVIO_KOTLIN_NATIVE_JVMARGS}")
 fi
+xcode_build_settings=()
+ios_sdk_version="$(xcrun --sdk iphoneos --show-sdk-version)"
+if (( ${ios_sdk_version%%.*} >= 27 )); then
+    xcode_build_settings+=('SWIFT_ACTIVE_COMPILATION_CONDITIONS=$(inherited) NUVIO_HAS_IOS27_SDK')
+fi
 "${build_environment[@]}" \
     xcodebuild \
     -project iosApp/iosApp.xcodeproj \
@@ -50,6 +55,7 @@ fi
     CODE_SIGNING_ALLOWED=NO \
     CODE_SIGNING_REQUIRED=NO \
     CODE_SIGN_IDENTITY= \
+    ${xcode_build_settings[@]+"${xcode_build_settings[@]}"} \
     build
 
 products_directory="${derived_data}/Build/Products/${configuration}-iphoneos"

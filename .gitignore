@@ -36,6 +36,7 @@ scripts/*
 !scripts/prepare-streamgram.py
 !scripts/build-streamgram-poc.sh
 !scripts/test-streamgram.py
+!scripts/test-streamgram-policy.sh
 !scripts/verify-streamgram.py
 iosApp/Configuration/DeviceSigning.local.json
 

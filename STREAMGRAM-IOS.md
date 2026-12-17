@@ -72,13 +72,16 @@ rerun the tests/device checks, and ship a new IPA.
 
 ## Build
 
-Requirements: macOS, Xcode 27.1 with iOS SDK, Java 17, Python 3.12+. Desktop host
+Requirements: macOS, Xcode with iOS SDK, Java 17, Python 3.12+. Canonical
+CI releases use Xcode 27.1. Xcode 26.3 can build using the compatibility guards;
+SDK 27 builds retain Enhanced’s newer fold/vertical-bar hooks. Desktop host
 tests use Node 22.22.2. The Gradle project also needs a valid Android SDK location
 while configuring the multiplatform build (`ANDROID_HOME` or `sdk.dir`).
 
 ```sh
 scripts/prepare-ios-dependencies.sh
 python3 scripts/test-streamgram.py
+scripts/test-streamgram-policy.sh
 IOS_CONFIGURATION=Debug scripts/build-ios-ipa.sh
 # Distributable configuration:
 IOS_CONFIGURATION=Release scripts/build-ios-ipa.sh
@@ -108,6 +111,8 @@ and full app use separate data containers.
   using hosted Xcode 27.1, verified resources, unsigned IPA and checksum.
   Choose `artifact`, `draft` or `publish`; default is artifact only. Release
   distribution requires the Release configuration and default branch.
+- App release history points to this fork. Its version parser recognizes the
+  fork tag prefix. iOS retains upstream’s manual sideload-update behavior.
 - Release tags use `streamgram-ios-v<version>` in this fork's repository.
   Release notes include app source SHA and pinned server/runtime revisions.
 - The upstream release/store-feed writers are disabled in this fork. Optional
@@ -138,8 +143,13 @@ Runtime gate completed before production settings were added:
 - PASS: full app's integrated Kotlin code compiles for arm64 iOS hardware.
 - PASS: the shared Swift host also builds after production integration.
 - IN PROGRESS: complete integrated IPA build and full-app device playback checks.
-  Local Xcode 26.3 cannot compile Enhanced’s inherited iOS 27 UIKit APIs; the
-  full build uses the official `xcode-27` hosted runner with Xcode 27.1.
+  New UIKit hooks are guarded for SDK 26 compatibility, while the canonical
+  release workflow uses the official `xcode-27` runner with Xcode 27.1.
+- PASS: three focused Kotlin tests for loopback URL policy, path credential
+  redaction and fork release-tag parsing. The broader inherited host test target
+  currently fails compilation in unrelated download/player/navigation tests;
+  `test-streamgram-policy.sh` isolates this fork’s policy tests without changing
+  the repository’s test source sets on disk.
 
 Still required before claiming complete release validation: installation and
 launch of the integrated release IPA; real Nuvio search/stream playback; full

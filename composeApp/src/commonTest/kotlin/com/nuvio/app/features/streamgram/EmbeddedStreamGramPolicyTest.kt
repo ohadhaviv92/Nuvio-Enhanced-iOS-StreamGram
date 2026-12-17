@@ -1,11 +1,17 @@
 package com.nuvio.app.features.streamgram
 
 import com.nuvio.app.core.logging.InAppLogger
+import com.nuvio.app.features.updater.VersionUtils
 import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class EmbeddedStreamGramPolicyTest {
+    @Test
+    fun `fork release tags are recognized by release history`() {
+        assertTrue(VersionUtils.isRemoteNewer("streamgram-ios-v1.2.3", "1.2.2"))
+        assertFalse(VersionUtils.isRemoteNewer("streamgram-ios-v1.2.2", "1.2.3"))
+    }
     @Test
     fun `only the embedded loopback endpoint receives local addon treatment`() {
         assertTrue(isEmbeddedStreamGramUrl("http://127.0.0.1:8770/private-account/manifest.json"))
