@@ -1,3 +1,10 @@
+# Nuvio StreamGram iOS fork
+
+This fork is preparing bundled StreamGram hosting for iPhone/iPad. The isolated
+compatibility app is implemented; production settings, addon integration and
+releases are pending the required real-device runtime check. See
+[build instructions and implementation status](STREAMGRAM-IOS.md).
+
 <div align="center">
 
   <img src="https://nuvio.tv/assets/nuvio-app-logo-wordmark.webp" alt="Nuvio" width="320" />

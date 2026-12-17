@@ -33,6 +33,10 @@ AGENTS.md
 PERFORMANCE_FINDINGS.md
 scripts/*
 !scripts/sign-ios-device-app.py
+!scripts/prepare-streamgram.py
+!scripts/build-streamgram-poc.sh
+!scripts/test-streamgram.py
+!scripts/verify-streamgram.py
 iosApp/Configuration/DeviceSigning.local.json
 
 # Local MPVKit iOS build environment (sparse APFS image, see MPVKit docs)

@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 1,
+  "streamgram": {
+    "version": "1.0.1",
+    "commit": "76d14f68e2930529d1fc9313b5f32797cb10e2ca",
+    "url": "https://github.com/ohadhaviv92/streamgram/releases/download/v1.0.1/streamgram-v1.0.1-portable.tar.gz",
+    "sha256": "be0a3a4d30ca0feded09c797af7e199058001e3afe3b3fff7d80a3a7c205f3dc"
+  },
+  "node": {
+    "version": "24.20.0-0",
+    "commit": "9011fa4364d33b6f5e05d1408051b7e08ffb8dae",
+    "url": "https://github.com/digidem/nodejs-mobile/releases/download/v24.20.0-0/nodejs-mobile-ios-24.20.0-0.zip",
+    "sha256": "f97c5f368f5982fdc062b0f97d96d7696f94dbaf286fbd0d3c515b596088bca8",
+    "licenseUrl": "https://raw.githubusercontent.com/digidem/nodejs-mobile/9011fa4364d33b6f5e05d1408051b7e08ffb8dae/LICENSE",
+    "licenseSha256": "c373dabed995013e091b1908996a69a1647ef19d400e6c1fd4b7fb06d8bc0f66"
+  },
+  "cryptoReference": {
+    "repository": "https://github.com/david325345/NuvioTVOS",
+    "commit": "b061c9d0fabad6814152beee7b78357ef6e8ff35",
+    "license": "GPL-3.0"
+  }
+}

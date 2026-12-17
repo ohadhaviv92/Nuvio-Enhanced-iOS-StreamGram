@@ -1,0 +1,45 @@
+name: StreamGram iOS compatibility IPA
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'streamgram/**'
+      - 'iosApp/StreamGramPoC/**'
+      - 'scripts/*streamgram*'
+      - '.github/workflows/streamgram-poc.yml'
+  pull_request:
+    paths:
+      - 'streamgram/**'
+      - 'iosApp/StreamGramPoC/**'
+      - 'scripts/*streamgram*'
+      - '.github/workflows/streamgram-poc.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  compatibility:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - name: Prepare pinned offline runtime
+        run: python3 scripts/prepare-streamgram.py
+      - name: Test native crypto, server, manifest and lifecycle
+        run: python3 scripts/test-streamgram.py
+      - name: Build and verify unsigned iPhone IPA
+        run: scripts/build-streamgram-poc.sh
+      - name: Upload compatibility IPA and checksum
+        uses: actions/upload-artifact@v4
+        with:
+          name: streamgram-ios-poc-${{ github.sha }}
+          path: build/streamgram-ipa/*
+          if-no-files-found: error
+          retention-days: 14
