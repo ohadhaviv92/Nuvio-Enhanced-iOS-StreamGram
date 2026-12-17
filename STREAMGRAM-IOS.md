@@ -72,7 +72,7 @@ rerun the tests/device checks, and ship a new IPA.
 
 ## Build
 
-Requirements: macOS, Xcode 26.3 with iOS SDK, Java 17, Python 3.12+. Desktop host
+Requirements: macOS, Xcode 27.1 with iOS SDK, Java 17, Python 3.12+. Desktop host
 tests use Node 22.22.2. The Gradle project also needs a valid Android SDK location
 while configuring the multiplatform build (`ANDROID_HOME` or `sdk.dir`).
 
@@ -105,7 +105,7 @@ and full app use separate data containers.
 - **StreamGram iOS compatibility IPA** (`streamgram-poc.yml`): checksum-pinned
   preparation, real-server/crypto/lifecycle tests, unsigned PoC IPA artifact.
 - **Build Nuvio StreamGram IPA** (`streamgram-release.yml`): full Enhanced build
-  using hosted macOS/Xcode 26.3, verified resources, unsigned IPA and checksum.
+  using hosted Xcode 27.1, verified resources, unsigned IPA and checksum.
   Choose `artifact`, `draft` or `publish`; default is artifact only. Release
   distribution requires the Release configuration and default branch.
 - Release tags use `streamgram-ios-v<version>` in this fork's repository.
@@ -136,7 +136,10 @@ Runtime gate completed before production settings were added:
   HTTP 200 with catalog/meta/stream resources. Its token was not logged.
 - PASS: physical-device stop/wake restored the real linked account and addon.
 - PASS: full app's integrated Kotlin code compiles for arm64 iOS hardware.
+- PASS: the shared Swift host also builds after production integration.
 - IN PROGRESS: complete integrated IPA build and full-app device playback checks.
+  Local Xcode 26.3 cannot compile Enhanced’s inherited iOS 27 UIKit APIs; the
+  full build uses the official `xcode-27` hosted runner with Xcode 27.1.
 
 Still required before claiming complete release validation: installation and
 launch of the integrated release IPA; real Nuvio search/stream playback; full

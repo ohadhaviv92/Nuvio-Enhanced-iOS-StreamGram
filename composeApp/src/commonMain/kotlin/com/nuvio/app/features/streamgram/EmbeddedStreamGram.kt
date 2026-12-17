@@ -38,6 +38,7 @@ data class EmbeddedStreamGramState(
     val diagnostics: String = "",
     val error: String? = null,
     val addonError: String? = null,
+    val addonInstalled: Boolean = false,
     val addonStatus: String = "no-account",
     val accounts: List<StreamGramAccount> = emptyList(),
     val selectedAccount: String = "",
@@ -58,6 +59,7 @@ object EmbeddedStreamGramRegistry {
             combine(requestedManifest, AddonRepository.uiState, retryGeneration) { url, addons, generation ->
                 Triple(url, url != null && addons.addons.any { it.manifestUrl == url }, generation)
             }.distinctUntilChanged().collectLatest { (url, present, _) ->
+                _state.update { it.copy(addonInstalled = present) }
                 if (url != null && present) return@collectLatest
                 try {
                     AddonRepository.syncEmbeddedStreamGramAddon(url)

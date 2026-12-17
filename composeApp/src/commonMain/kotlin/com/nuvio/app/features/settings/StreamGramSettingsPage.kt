@@ -37,6 +37,9 @@ internal fun LazyListScope.streamGramSettingsContent(isTablet: Boolean) {
                     if (state.addonStatus == "no-account") Text(stringResource(Res.string.streamgram_no_account))
                     if (state.addonStatus == "selection-required") Text(stringResource(Res.string.streamgram_select_account))
                     if (state.addonStatus == "account-unavailable") Text(stringResource(Res.string.streamgram_account_unavailable))
+                    if (state.useAddon && state.addonStatus == "ready" && state.phase == "running") {
+                        Text(stringResource(if (state.addonInstalled) Res.string.streamgram_addon_ready else Res.string.streamgram_addon_connecting))
+                    }
                     state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                     state.addonError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
@@ -48,7 +51,7 @@ internal fun LazyListScope.streamGramSettingsContent(isTablet: Boolean) {
                 SettingsSwitchRow(title = stringResource(Res.string.streamgram_lan),
                     description = stringResource(Res.string.streamgram_lan_description), checked = state.lanEnabled,
                     isTablet = isTablet, onCheckedChange = EmbeddedStreamGramRegistry::setLanEnabled)
-                if (state.accounts.size > 1) {
+                if (state.accounts.isNotEmpty() && (state.accounts.size > 1 || state.addonStatus == "account-unavailable")) {
                     SettingsGroupDivider(isTablet = isTablet)
                     Text(stringResource(Res.string.streamgram_accounts), Modifier.padding(16.dp), style = MaterialTheme.typography.titleSmall)
                     state.accounts.forEach { account ->

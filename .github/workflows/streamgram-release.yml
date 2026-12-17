@@ -18,17 +18,17 @@ permissions:
   contents: read
 
 concurrency:
-  group: streamgram-release-${{ github.ref }}
+  group: streamgram-release-${{ github.ref }}-${{ inputs.configuration }}
   cancel-in-progress: false
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: xcode-27
     timeout-minutes: 180
     permissions:
       contents: write
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       IOS_CONFIGURATION: ${{ inputs.configuration }}
       NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx6144M -XX:+UseG1GC
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
