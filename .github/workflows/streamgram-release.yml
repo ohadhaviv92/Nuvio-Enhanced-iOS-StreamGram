@@ -34,7 +34,8 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    # Avoid ARM runner capacity failures; Intel also provides 14 GB for Kotlin/Native.
+    runs-on: macos-15-intel
     timeout-minutes: 180
     permissions:
       contents: write
@@ -50,7 +51,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          submodules: true
+          submodules: false
       - name: Validate release ref and configuration
         run: |
           version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig | tr -d '\r')"

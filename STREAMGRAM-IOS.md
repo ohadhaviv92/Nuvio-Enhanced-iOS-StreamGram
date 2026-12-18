@@ -73,7 +73,7 @@ rerun the tests/device checks, and ship a new IPA.
 ## Build
 
 Requirements: macOS, Xcode with iOS SDK, Java 17, Python 3.12+. Canonical
-CI releases use macOS 15 with Xcode 26.3 and the compatibility guards;
+CI releases use macOS 15 Intel with Xcode 26.3 and the compatibility guards;
 SDK 27 builds retain Enhanced’s newer fold/vertical-bar hooks. Desktop host
 tests use Node 22.22.2. The Gradle project also needs a valid Android SDK location
 while configuring the multiplatform build (`ANDROID_HOME` or `sdk.dir`).
@@ -131,7 +131,10 @@ and full app use separate data containers.
 - **StreamGram iOS compatibility IPA** (`streamgram-poc.yml`): checksum-pinned
   preparation, real-server/crypto/lifecycle tests, unsigned PoC IPA artifact.
 - **Build Nuvio StreamGram IPA** (`streamgram-release.yml`): full Enhanced build
-  using hosted Xcode 26.3, verified resources, unsigned IPA and checksum.
+  using hosted Xcode 26.3 on `macos-15-intel`, verified resources, unsigned IPA
+  and checksum. Intel runners avoid ARM pool capacity failures and provide
+  14 GB of memory for Kotlin/Native. Dependency preparation initializes only
+  MPVKit; Android/vendor submodules are not fetched for the iOS release.
   Push `streamgram-ios-v<MARKETING_VERSION>` to build a Release IPA and publish
   it with its SHA-256 checksum. Tags must match `Version.xcconfig`; versions
   containing a hyphen are marked as prereleases. Reruns replace the same assets.
