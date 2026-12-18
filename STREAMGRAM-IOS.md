@@ -8,7 +8,7 @@ bundled in the IPA. This is based on NuvioMobile-Enhanced, not the tvOS app.
 Settings → Integrations → StreamGram:
 
 1. Enable StreamGram and open setup.
-2. Set your Telegram API ID/hash and TMDB token, then link Telegram.
+2. Set your Telegram API ID/hash and TMDB token if they were not bundled, then link Telegram.
 3. Keep Public URL at `http://127.0.0.1:8770` for playback on this device.
 4. The linked account's addon appears automatically in Nuvio. Results use the
    existing addon/catalog/stream pipeline and existing player.
@@ -29,7 +29,7 @@ playback Public URL at loopback. LAN setup is optional.
 
 - App name: **Nuvio StreamGram**; bundle ID: `com.shontimedia.nuvio.streamgram`.
   The downloads widget uses the same prefix. Official/Enhanced builds can coexist.
-- StreamGram 1.1.0, commit `2315d0ab2f9793218b5adff1d7641595a11b190c`.
+- StreamGram 1.2.0, commit `2f0a7cfa90fdd995e0412e517045ab0f45e0321f`.
 - iOS NodeMobile 24.20.0-0, commit `9011fa4364d33b6f5e05d1408051b7e08ffb8dae`.
 - Download URLs, versions and SHA-256 hashes are in `streamgram/versions.json`.
   Build preparation verifies the portable server's embedded source revision.
@@ -84,6 +84,15 @@ public client configuration. These are required for Nuvio login/catalogs; use a
 publishable/anon key, never a service-role/secret key. The build now refuses to
 produce a full IPA with missing or privileged client configuration.
 
+For optional Telegram/TMDB build inputs, copy the root `streamgram.env.example`
+to the ignored root `streamgram.env.local` and follow the
+[README credential instructions](README.md#build-with-streamgram-120).
+`--with-credentials` validates and bundles all three values; the default or
+`--without-credentials` omits them even if present on the build machine.
+Embedded mode stays enabled in either variant. The optional
+`STREAMGRAM_EMBEDDED_SHOW_ENV_CREDENTIALS=1` shows masked fields in embedded setup.
+Credentials in configured IPAs are extractable by recipients.
+
 ```sh
 scripts/prepare-ios-dependencies.sh
 python3 scripts/test-streamgram.py
@@ -91,11 +100,19 @@ scripts/test-streamgram-policy.sh
 IOS_CONFIGURATION=Debug scripts/build-ios-ipa.sh
 # Distributable configuration:
 IOS_CONFIGURATION=Release scripts/build-ios-ipa.sh
+# Include Telegram/TMDB credentials from streamgram.env.local:
+IOS_CONFIGURATION=Release scripts/build-ios-ipa.sh --with-credentials
 ```
 
 Output: `build/ios-ipa/nuvio-streamgram-<version>-<configuration>.ipa` and a
 portable `.ipa.sha256`. IPAs are unsigned. Sign using your sideloading tool or
 import into LiveContainer. Never commit signing credentials/profiles.
+Configured IPA names append `-configured` before `.ipa` so the two variants
+can coexist. The bundled StreamGram server is 1.2.0; the Nuvio app version
+continues to use `Version.xcconfig`.
+Release builds use the same Kotlin phase exclusions as CI to avoid the
+devirtualization pass exhausting the Java heap. Advanced builds can override
+the list with `NUVIO_IOS_RELEASE_DISABLE_PHASES`.
 
 The isolated runtime test remains available:
 
@@ -117,6 +134,9 @@ and full app use separate data containers.
   using hosted Xcode 27.1, verified resources, unsigned IPA and checksum.
   Choose `artifact`, `draft` or `publish`; default is artifact only. Release
   distribution requires the Release configuration and default branch.
+  `bundle_credentials` defaults off; enable it with repository Actions secrets
+  `STREAMGRAM_TELEGRAM_API_ID`, `STREAMGRAM_TELEGRAM_API_HASH`, and
+  `STREAMGRAM_TMDB_BEARER_TOKEN`. `show_env_credentials` controls masked fields.
 - App release history points to this fork. Its version parser recognizes the
   fork tag prefix. iOS retains upstream’s manual sideload-update behavior.
 - Release tags use `streamgram-ios-v<version>` in this fork's repository.
@@ -130,7 +150,21 @@ and full app use separate data containers.
   Optional provider keys can use the same properties file. Signing secrets are
   not needed. The backend client values are never printed in build checks.
 
-## Validation on 2026-12-17
+## StreamGram 1.2.0 validation on 2026-12-18
+
+- PASS: checksum-verified 1.2.0 portable release with source revision matching the pin.
+- PASS: four credential-option tests covering opt-in, opt-out, file/environment
+  precedence, validation and clearing inherited credentials at runtime.
+- PASS: five runtime/backend tests, including the real packaged 1.2.0 server's
+  startup, crypto adapter, addon export, stop/wake and process relaunch.
+- PASS: unsigned arm64 Release IPA with embedded mode on and Telegram/TMDB
+  credentials omitted; 6,379 bundled resources verified, ZIP integrity and
+  final SHA-256 checked. Built locally with Xcode 26.3 and CI's Kotlin phase exclusions.
+- PENDING: build with real Telegram/TMDB credentials once supplied, and physical
+  device installation/playback checks for this 1.2.0 IPA. Desktop/runtime and
+  bundle checks do not establish device playback validation.
+
+## Earlier validation on 2026-12-17
 
 Runtime gate completed before production settings were added:
 

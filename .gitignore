@@ -39,6 +39,11 @@ scripts/*
 !scripts/test-streamgram-policy.sh
 !scripts/verify-streamgram.py
 !scripts/validate-ios-runtime-config.py
+!scripts/build-ios-ipa.sh
+!scripts/streamgram-build-config.py
+!scripts/test-streamgram-build-config.py
+streamgram.env.local
+streamgram.env.*.local
 iosApp/Configuration/DeviceSigning.local.json
 
 # Local MPVKit iOS build environment (sparse APFS image, see MPVKit docs)

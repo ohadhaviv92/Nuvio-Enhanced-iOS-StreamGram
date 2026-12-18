@@ -96,6 +96,7 @@ async function command(action, options = {}) {
 }
 
 async function initialize() {
+  require('./build-environment.cjs').applyBuildEnvironment(resources);
   // Prevent the dependency graph from terminating the containing iOS process.
   process.exit = () => { throw new Error('Embedded StreamGram cannot exit the host'); };
   Object.assign(process.env, {

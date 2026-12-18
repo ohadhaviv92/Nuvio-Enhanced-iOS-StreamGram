@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Verify the built app actually contains the pinned offline runtime."""
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import plistlib
 import subprocess
@@ -10,6 +12,11 @@ import sys
 
 def verify(app):
     resources = app / "StreamGram"
+    spec = importlib.util.spec_from_file_location("streamgram_build_config", Path(__file__).with_name("streamgram-build-config.py"))
+    config_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(config_module)
+    if json.loads((resources / "build-environment.json").read_text()) != config_module.build_config(os.environ):
+        raise ValueError("Built app has different StreamGram credential/embedded settings; rebuild before packaging")
     integrity = json.loads((resources / "integrity.json").read_text())
     actual = {str(p.relative_to(resources)) for p in resources.rglob("*") if p.is_file()}
     if actual != set(integrity) | {"integrity.json"}:

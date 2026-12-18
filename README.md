@@ -2,8 +2,57 @@
 
 This fork bundles StreamGram hosting in Nuvio Enhanced for iPhone/iPad.
 Open **Settings → Integrations → StreamGram** to enable it and link Telegram.
-The physical-device runtime gate passed; full integrated IPA validation is in progress.
+The physical-device runtime gate passed. The StreamGram 1.2.0 Release IPA builds
+and passes bundle checks; device playback validation remains in progress.
 See [build instructions, validation status and release workflow](STREAMGRAM-IOS.md).
+
+## Build with StreamGram 1.2.0
+
+StreamGram **1.2.0** is pinned in [streamgram/versions.json](streamgram/versions.json).
+Embedded mode (`STREAMGRAM_EMBEDDED=1`) is always on in the iOS host.
+Telegram/TMDB credentials are optional build inputs:
+
+1. Copy `streamgram.env.example` to **`streamgram.env.local` in the repository root**.
+2. Fill in `TELEGRAM_API_ID` and `TELEGRAM_API_HASH` from
+   [Telegram application settings](https://my.telegram.org/apps), and
+   `TMDB_BEARER_TOKEN` with your TMDB **API Read Access Token** (not the v3 API key).
+3. Keep the required Nuvio public backend settings (`NUVIO_SUPABASE_URL` and
+   `NUVIO_SUPABASE_ANON_KEY`) in the ignored root `local.properties`, or environment.
+4. Prepare dependencies and choose a Release build:
+
+```sh
+scripts/prepare-ios-dependencies.sh
+# Include the Telegram/TMDB credentials:
+scripts/build-ios-ipa.sh --with-credentials
+# Or omit them, even if the local file/environment contains credentials:
+scripts/build-ios-ipa.sh --without-credentials
+```
+
+The default is **without credentials**. Both builds run embedded mode; users
+still link their own Telegram account in setup. Set
+`STREAMGRAM_EMBEDDED_SHOW_ENV_CREDENTIALS=1` in the local file to show masked
+credential fields; the default `0` hides environment-backed fields.
+Shell/CI environment variables override file entries. To use a different file:
+`STREAMGRAM_ENV_FILE=/absolute/path/to/credentials.env scripts/build-ios-ipa.sh --with-credentials`.
+The file is plain `KEY=value`, optionally quoted; shell expansion is not supported.
+`TMDB_API_KEY` in `local.properties` is a separate optional Nuvio setting and does
+not replace StreamGram's `TMDB_BEARER_TOKEN`.
+
+IPAs and SHA-256 files go to `build/ios-ipa/`. A build with credentials ends in
+`-release-configured.ipa`; one without ends in `-release.ipa`.
+The app version still comes from `iosApp/Configuration/Version.xcconfig`;
+StreamGram's bundled server version is independent. IPAs are unsigned for sideloading.
+
+**The local credential file is ignored by Git, but bundled credentials can be
+extracted from an IPA.** Share configured IPAs only with intended recipients.
+Do not put Telegram sessions, login codes, or account passwords in the file.
+
+For GitHub Actions, use **Build Nuvio StreamGram IPA** and select
+`bundle_credentials` and optionally `show_env_credentials`. Add repository
+Actions secrets `STREAMGRAM_TELEGRAM_API_ID`, `STREAMGRAM_TELEGRAM_API_HASH`,
+and `STREAMGRAM_TMDB_BEARER_TOKEN`. The existing `NUVIO_LOCAL_PROPERTIES_BASE64`
+secret remains required for Nuvio's backend. Leave `bundle_credentials` off to
+produce an IPA without Telegram/TMDB credentials. See [full build and validation details](STREAMGRAM-IOS.md#build).
 
 <div align="center">
 

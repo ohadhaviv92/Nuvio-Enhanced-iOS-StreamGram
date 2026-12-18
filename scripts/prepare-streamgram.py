@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Build-time only: prepare pinned, offline iOS resources. No npm in the app."""
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import shutil
 import tarfile
@@ -39,6 +41,10 @@ def safe_path(name):
 
 
 def prepare():
+    spec = importlib.util.spec_from_file_location("streamgram_build_config", ROOT / "scripts/streamgram-build-config.py")
+    config_module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(config_module)
+    config = config_module.build_config(os.environ)
     versions = json.loads((ROOT / "streamgram/versions.json").read_text())
     OUTPUT.mkdir(parents=True, exist_ok=True)
     cache = OUTPUT / "downloads"
@@ -75,6 +81,10 @@ def prepare():
             shutil.copyfile(ROOT / "streamgram/crypto/index.cjs", slot / "index.js")
             (slot / "package.json").write_text(json.dumps({"name": f"@cifrante/{platform}-arm64", "main": "index.js"}) + "\n")
         shutil.copyfile(ROOT / "streamgram/bootstrap.cjs", resources / "bootstrap.cjs")
+        shutil.copyfile(ROOT / "streamgram/build-environment.cjs", resources / "build-environment.cjs")
+        config_path = resources / "build-environment.json"
+        config_path.write_text(json.dumps(config) + "\n")
+        config_path.chmod(0o600)
         shutil.copyfile(ROOT / "streamgram/crypto/check.cjs", resources / "check.cjs")
         shutil.copyfile(ROOT / "streamgram/versions.json", resources / "versions.json")
         shutil.copyfile(ROOT / "streamgram/THIRD_PARTY_NOTICES.md", resources / "THIRD_PARTY_NOTICES.md")

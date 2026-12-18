@@ -13,6 +13,14 @@ on:
         type: choice
         options: [Release, Debug]
         default: Release
+      bundle_credentials:
+        description: Bundle Telegram/TMDB repository secrets in the IPA (extractable by recipients)
+        type: boolean
+        default: false
+      show_env_credentials:
+        description: Show masked environment credential fields in embedded setup
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -32,6 +40,8 @@ jobs:
       IOS_CONFIGURATION: ${{ inputs.configuration }}
       NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx6144M -XX:+UseG1GC
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
+      STREAMGRAM_BUNDLE_CREDENTIALS: ${{ inputs.bundle_credentials && '1' || '0' }}
+      STREAMGRAM_EMBEDDED_SHOW_ENV_CREDENTIALS: ${{ inputs.show_env_credentials && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -62,10 +72,18 @@ jobs:
           nuvio.ios.releaseDisablePhases=DevirtualizationAnalysis,Devirtualization,RemoveRedundantCallsToStaticInitializersPhase
           PROPERTIES
       - name: Prepare pinned dependencies
+        env:
+          STREAMGRAM_BUNDLE_CREDENTIALS: '0'
         run: scripts/prepare-ios-dependencies.sh
       - name: Test local addon and release policy
         run: scripts/test-streamgram-policy.sh
+      - name: Test credential build options
+        run: python3 scripts/test-streamgram-build-config.py
       - name: Build and verify complete unsigned IPA
+        env:
+          TELEGRAM_API_ID: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TELEGRAM_API_ID || '' }}
+          TELEGRAM_API_HASH: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TELEGRAM_API_HASH || '' }}
+          TMDB_BEARER_TOKEN: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TMDB_BEARER_TOKEN || '' }}
         run: scripts/build-ios-ipa.sh
       - uses: actions/upload-artifact@v4
         with:
@@ -83,6 +101,7 @@ jobs:
           test "$GITHUB_REF_NAME" = '${{ github.event.repository.default_branch }}' || { echo 'Release from the default branch.' >&2; exit 1; }
           version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig | tr -d '\r')"
           ipa="build/ios-ipa/nuvio-streamgram-${version}-release.ipa"
+          if [ "$STREAMGRAM_BUNDLE_CREDENTIALS" = 1 ]; then ipa="${ipa%.ipa}-configured.ipa"; fi
           tag="streamgram-ios-v${version}"
           python3 - <<'PY'
           import json, os
@@ -94,6 +113,7 @@ jobs:
               f"StreamGram {pin['streamgram']['version']} ({pin['streamgram']['commit']}), Node {pin['node']['version']}.\n\n"
               'Unsigned IPA: sign with your sideloading tool or import into LiveContainer.\n'
               'Settings → Integrations → StreamGram: enable, open setup and link Telegram.\n'
+              f"Bundled Telegram/TMDB credentials: {'yes (extractable from IPA)' if os.environ['STREAMGRAM_BUNDLE_CREDENTIALS'] == '1' else 'no; enter in setup'}. Embedded mode: enabled.\n"
               'The host recovers when Nuvio returns to the foreground; background hosting is not guaranteed.\n\n'
               'See STREAMGRAM-IOS.md for validation, source/license references and limitations.\n')
           PY

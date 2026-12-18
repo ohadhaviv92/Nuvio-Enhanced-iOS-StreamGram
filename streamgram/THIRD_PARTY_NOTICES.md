@@ -2,10 +2,10 @@
 
 Nuvio Enhanced and this fork: GPL-3.0, see the repository LICENSE.
 
-StreamGram 1.1.0, commit 2315d0ab2f9793218b5adff1d7641595a11b190c:
+StreamGram 1.2.0, commit 2f0a7cfa90fdd995e0412e517045ab0f45e0321f:
 https://github.com/ohadhaviv92/streamgram — GPL-3.0.
 Its license is bundled as server/LICENSE. Its complete corresponding source is
-available at https://github.com/ohadhaviv92/streamgram/tree/2315d0ab2f9793218b5adff1d7641595a11b190c.
+available at https://github.com/ohadhaviv92/streamgram/tree/2f0a7cfa90fdd995e0412e517045ab0f45e0321f.
 
 Node.js mobile 24.20.0-0, commit 9011fa4364d33b6f5e05d1408051b7e08ffb8dae:
 https://github.com/digidem/nodejs-mobile — MIT and bundled component licenses,
