@@ -1,10 +1,10 @@
 {
   "schemaVersion": 1,
   "streamgram": {
-    "version": "1.0.1",
-    "commit": "76d14f68e2930529d1fc9313b5f32797cb10e2ca",
-    "url": "https://github.com/ohadhaviv92/streamgram/releases/download/v1.0.1/streamgram-v1.0.1-portable.tar.gz",
-    "sha256": "be0a3a4d30ca0feded09c797af7e199058001e3afe3b3fff7d80a3a7c205f3dc"
+    "version": "1.1.0",
+    "commit": "2315d0ab2f9793218b5adff1d7641595a11b190c",
+    "url": "https://github.com/ohadhaviv92/streamgram/releases/download/v1.1.0/streamgram-v1.1.0-portable.tar.gz",
+    "sha256": "19c634d449101549886adab7c26025a753afcfc6829cd93f104ffafb81f15ff6"
   },
   "node": {
     "version": "24.20.0-0",

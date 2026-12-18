@@ -29,7 +29,7 @@ playback Public URL at loopback. LAN setup is optional.
 
 - App name: **Nuvio StreamGram**; bundle ID: `com.shontimedia.nuvio.streamgram`.
   The downloads widget uses the same prefix. Official/Enhanced builds can coexist.
-- StreamGram 1.0.1, commit `76d14f68e2930529d1fc9313b5f32797cb10e2ca`.
+- StreamGram 1.1.0, commit `2315d0ab2f9793218b5adff1d7641595a11b190c`.
 - iOS NodeMobile 24.20.0-0, commit `9011fa4364d33b6f5e05d1408051b7e08ffb8dae`.
 - Download URLs, versions and SHA-256 hashes are in `streamgram/versions.json`.
   Build preparation verifies the portable server's embedded source revision.
@@ -53,7 +53,7 @@ playback Public URL at loopback. LAN setup is optional.
 
 ## Dependency inventory
 
-The portable release contains 209 package manifests, recorded with their exact
+The portable release contains 210 package manifests, recorded with their exact
 versions/licenses in the generated `dependencies.json`. All upstream notices
 are retained, with supplemental MIT texts for consola and tr46. Node's complete
 license/third-party notices are also bundled.
