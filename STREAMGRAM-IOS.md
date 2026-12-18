@@ -73,7 +73,7 @@ rerun the tests/device checks, and ship a new IPA.
 ## Build
 
 Requirements: macOS, Xcode with iOS SDK, Java 17, Python 3.12+. Canonical
-CI releases use Xcode 27.1. Xcode 26.3 can build using the compatibility guards;
+CI releases use macOS 15 with Xcode 26.3 and the compatibility guards;
 SDK 27 builds retain Enhanced’s newer fold/vertical-bar hooks. Desktop host
 tests use Node 22.22.2. The Gradle project also needs a valid Android SDK location
 while configuring the multiplatform build (`ANDROID_HOME` or `sdk.dir`).
@@ -131,9 +131,13 @@ and full app use separate data containers.
 - **StreamGram iOS compatibility IPA** (`streamgram-poc.yml`): checksum-pinned
   preparation, real-server/crypto/lifecycle tests, unsigned PoC IPA artifact.
 - **Build Nuvio StreamGram IPA** (`streamgram-release.yml`): full Enhanced build
-  using hosted Xcode 27.1, verified resources, unsigned IPA and checksum.
-  Choose `artifact`, `draft` or `publish`; default is artifact only. Release
-  distribution requires the Release configuration and default branch.
+  using hosted Xcode 26.3, verified resources, unsigned IPA and checksum.
+  Push `streamgram-ios-v<MARKETING_VERSION>` to build a Release IPA and publish
+  it with its SHA-256 checksum. Tags must match `Version.xcconfig`; versions
+  containing a hyphen are marked as prereleases. Reruns replace the same assets.
+  Manual runs offer `artifact`, `draft` or `publish`; default is artifact only.
+  Manual release distribution requires Release configuration and the default
+  branch (or a matching version tag).
   `bundle_credentials` defaults off; enable it with repository Actions secrets
   `STREAMGRAM_TELEGRAM_API_ID`, `STREAMGRAM_TELEGRAM_API_HASH`, and
   `STREAMGRAM_TMDB_BEARER_TOKEN`. `show_env_credentials` controls masked fields.
@@ -141,6 +145,14 @@ and full app use separate data containers.
   fork tag prefix. iOS retains upstream’s manual sideload-update behavior.
 - Release tags use `streamgram-ios-v<version>` in this fork's repository.
   Release notes include app source SHA and pinned server/runtime revisions.
+
+  ```sh
+  # Commit and push the version/app changes first, then push the matching tag:
+  version="$(sed -n 's/^MARKETING_VERSION=//p' iosApp/Configuration/Version.xcconfig)"
+  git tag -a "streamgram-ios-v${version}" -m "Nuvio StreamGram ${version}"
+  git push origin "streamgram-ios-v${version}"
+  ```
+
 - The upstream release/store-feed writers are disabled in this fork. Optional
   AltStore/SideStore feed publication has not been added; upstream feeds do not
   describe this fork. Do not publish a build as device-validated until the
