@@ -277,3 +277,29 @@ If the build fails, the next check retries the same tag once while that
 StreamGram release is still current. Inspect the IPA workflow logs and rerun
 the failed job manually if both attempts fail. A newer publication supersedes
 a pending retry. To pause automatic updates, disable the sync workflow.
+
+## Reusing a compiled iOS release
+
+**Build Nuvio StreamGram IPA** defaults to `auto`. An ordinary StreamGram update
+can reuse an unsigned Release IPA from a successful run of this same workflow.
+The artifact must come from this fork's default branch or a StreamGram iOS
+release tag. The workflow checks both the GitHub artifact digest and the IPA
+checksum. It never downloads an arbitrary IPA from a user-supplied URL.
+
+The native key includes the tracked app and widget sources, submodules,
+runtime dependencies, base app version, Xcode path and client configuration.
+StreamGram pins, the build number, the `.sg.N` revision, the catalog and selected
+packaging files can change. Changes to compiler options in the release workflow
+must also bump the key prefix in `scripts/ios-native-key.py`. Artifacts have
+a requested retention of 90 days. A missing, expired or unverified artifact
+falls back to a full build. Debug and credential-enabled builds always compile.
+
+On reuse, the workflow tests the new server, replaces the entire StreamGram
+directory, updates the app and Downloads widget plists, checks the unsigned arm64
+executables and resource hashes, then produces the IPA and its checksum. The
+app reads its version from the main bundle. Kotlin policy tests run on full
+builds. A failed runtime or package verification stops publication.
+
+To test without publishing, select **artifact** and **reuse-only**. This fails
+quickly if no matching build is available. Select **artifact** and **full**
+to refresh the compiled base without creating a GitHub release.
