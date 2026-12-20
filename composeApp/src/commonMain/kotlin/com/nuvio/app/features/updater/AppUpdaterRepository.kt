@@ -33,7 +33,7 @@ internal data class GitHubAssetDto(
 internal class NoChannelReleaseException : IllegalStateException()
 
 internal const val GITHUB_API_BASE = "https://api.github.com"
-internal const val GITHUB_OWNER = "StreamGram-Apps"
+internal const val GITHUB_OWNER = "ohadhaviv92"
 internal const val GITHUB_REPO = "Nuvio-Enhanced-iOS-StreamGram"
 
 internal object AppUpdaterRepository {
