@@ -38,7 +38,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close existing legacy issues and pull requests
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         env:
           CLOSE_EXISTING_ISSUES: ${{ inputs.close_existing_issues }}
           CLOSE_EXISTING_PULL_REQUESTS: ${{ inputs.close_existing_pull_requests }}
@@ -131,7 +131,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close new issues for the discontinued legacy app
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const issueNumber = context.payload.issue.number;
@@ -166,7 +166,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Close new pull requests for the legacy app
-        uses: actions/github-script@v7
+        uses: actions/github-script@v8
         with:
           script: |
             const issueNumber = context.payload.pull_request.number;

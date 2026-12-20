@@ -49,7 +49,7 @@ jobs:
       STREAMGRAM_BUNDLE_CREDENTIALS: ${{ inputs.bundle_credentials && '1' || '0' }}
       STREAMGRAM_EMBEDDED_SHOW_ENV_CREDENTIALS: ${{ inputs.show_env_credentials && '1' || '0' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           submodules: false
       - name: Validate release ref and configuration
@@ -64,14 +64,14 @@ jobs:
               test "$GITHUB_REF_NAME" = "$DEFAULT_BRANCH" || { echo 'Dispatch releases from the default branch.' >&2; exit 1; }
             fi
           fi
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
       - name: Configure Nuvio public client settings
         run: |
           test -n "$RELEASE_PROPERTIES_BASE64" || { echo 'Configure NUVIO_LOCAL_PROPERTIES_BASE64 with the public Nuvio backend URL and publishable/anon key.' >&2; exit 1; }
@@ -107,7 +107,7 @@ jobs:
           TELEGRAM_API_HASH: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TELEGRAM_API_HASH || '' }}
           TMDB_BEARER_TOKEN: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TMDB_BEARER_TOKEN || '' }}
         run: scripts/build-ios-ipa.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: nuvio-streamgram-${{ env.IOS_CONFIGURATION }}-${{ github.sha }}
           path: build/ios-ipa/*
