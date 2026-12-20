@@ -15,4 +15,4 @@ gradle.projectsEvaluated {
 }
 GRADLE
 NUVIO_IOS_DISTRIBUTION=full ./gradlew --no-configuration-cache -I "$init_script" \
-    :composeApp:testAndroidHostTest --tests com.nuvio.app.features.streamgram.EmbeddedStreamGramPolicyTest
+    :composeApp:testAndroidHostTest --tests com.nuvio.app.features.streamgram.EmbeddedStreamGramPolicyTest "$@"

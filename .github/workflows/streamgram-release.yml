@@ -94,7 +94,11 @@ jobs:
           STREAMGRAM_BUNDLE_CREDENTIALS: '0'
         run: scripts/prepare-ios-dependencies.sh
       - name: Test local addon and release policy
-        run: scripts/test-streamgram-policy.sh
+        # Compile the Android host tests in one temporary JVM. The normal
+        # 1 GB Kotlin daemon runs out of memory compiling the shared app.
+        run: |
+          scripts/test-streamgram-policy.sh --no-daemon -Pkotlin.compiler.execution.strategy=in-process \
+            "-Dorg.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m"
       - name: Test credential build options
         run: python3 scripts/test-streamgram-build-config.py
       - name: Build and verify complete unsigned IPA
@@ -134,10 +138,16 @@ jobs:
               'See STREAMGRAM-IOS.md for validation, source/license references and limitations.\n')
           PY
           options=()
-          if [[ "$version" = *-* ]]; then options+=(--prerelease); fi
+          if [[ "$version" = *-* ]] || jq -e --arg tag "$tag" '.iosSync.tag == $tag and .iosSync.prerelease == true' streamgram/versions.json >/dev/null; then
+            options+=(--prerelease)
+          fi
           if [ "$DISTRIBUTION" = draft ]; then options+=(--draft); fi
           if [ "$GITHUB_REF_TYPE" = tag ]; then options+=(--verify-tag); fi
           if gh release view "$tag" >/dev/null 2>&1; then
+            if jq -e --arg tag "$tag" '.iosSync.tag == $tag' streamgram/versions.json >/dev/null; then
+              echo "Automated release already exists. Leaving assets unchanged."
+              exit 0
+            fi
             gh release upload "$tag" "$ipa" "$ipa.sha256" --clobber
           else
             gh release create "$tag" "$ipa" "$ipa.sha256" --target "$GITHUB_SHA" \

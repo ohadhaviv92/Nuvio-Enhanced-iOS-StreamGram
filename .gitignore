@@ -34,6 +34,8 @@ PERFORMANCE_FINDINGS.md
 scripts/*
 !scripts/sign-ios-device-app.py
 !scripts/prepare-streamgram.py
+!scripts/sync-streamgram-ios.py
+!scripts/test-sync-streamgram-ios.py
 !scripts/build-streamgram-poc.sh
 !scripts/test-streamgram.py
 !scripts/test-streamgram-policy.sh

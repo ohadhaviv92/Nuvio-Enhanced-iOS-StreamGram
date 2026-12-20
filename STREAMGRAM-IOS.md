@@ -255,3 +255,25 @@ Keep the fork's app/widget IDs, StreamGram bridge/settings/resources and release
 workflow when resolving conflicts. Do not replace the whole Xcode project.
 Rerun tests and device checks after runtime/dependency changes, and test the
 release IPA itself after app integration changes.
+
+## Hourly StreamGram updates
+
+The **Sync StreamGram iOS release** workflow checks the public release list at
+minute 37 of each UTC hour. It takes the newest publication, including betas
+and release candidates, and skips drafts. It does not merge upstream code.
+To test without publishing, run the workflow on `streamgram-ios` with **preview**
+checked, or run `python3 scripts/sync-streamgram-ios.py` with GitHub CLI authenticated
+and Python 3.12 or later. The preview checks the portable archive even if the
+version is unchanged. Offline tests run with `python3 scripts/test-sync-streamgram-ios.py`.
+
+For a new release the watcher verifies the GitHub digest and archive manifest
+against the tag commit. It updates `streamgram/versions.json` and
+`iosApp/Configuration/Version.xcconfig`, increments the build number and adds
+a revision such as `1.1.0-beta.9.sg.1`. It pushes the branch and tag together
+and starts **Build Nuvio StreamGram IPA** on that tag with credentials disabled.
+The IPA is a prerelease when either the iOS base or StreamGram is a prerelease.
+
+If the build fails, the next check retries the same tag once while that
+StreamGram release is still current. Inspect the IPA workflow logs and rerun
+the failed job manually if both attempts fail. A newer publication supersedes
+a pending retry. To pause automatic updates, disable the sync workflow.
