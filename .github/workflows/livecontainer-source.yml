@@ -1,4 +1,4 @@
-name: Refresh LiveContainer source
+name: Refresh StreamGram IPA Catalog
 on:
   release:
     types: [published, edited, deleted, unpublished]
@@ -31,5 +31,5 @@ jobs:
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh LiveContainer IPA list' -- livecontainer.json
+          git commit -m 'Refresh StreamGram IPA catalog' -- livecontainer.json
           git push origin HEAD:streamgram-ios
