@@ -3,6 +3,19 @@
 An Enhanced-based iPhone/iPad fork with StreamGram and an iOS Node runtime
 bundled in the IPA. This is based on NuvioMobile-Enhanced, not the tvOS app.
 
+## LiveContainer source
+
+Add this URL in LiveContainer’s Sources screen and refresh it to see available IPAs.
+
+```text
+https://raw.githubusercontent.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/streamgram-ios/livecontainer.json
+```
+
+Each published StreamGram IPA has a separate entry so you can select older versions.
+All versions share an app identifier. Back up your data before downgrading.
+The source refreshes after releases and IPA workflow runs, daily and on manual dispatch.
+To regenerate it locally, run `python3 scripts/livecontainer-source.py` with GitHub CLI authenticated.
+
 ## Use
 
 Settings → Integrations → StreamGram:

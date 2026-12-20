@@ -1,0 +1,25 @@
+{
+  "name": "Nuvio StreamGram",
+  "identifier": "com.shontimedia.nuvio.streamgram.source",
+  "website": "https://github.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/releases",
+  "iconURL": "https://raw.githubusercontent.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/streamgram-ios/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+  "subtitle": "iOS releases • Newest first",
+  "apps": [
+    {
+      "name": "Nuvio StreamGram 1.1.0-beta.9",
+      "bundleIdentifier": "com.shontimedia.nuvio.streamgram",
+      "developerName": "ohadhaviv92",
+      "subtitle": "Enter Telegram and TMDB credentials in setup",
+      "localizedDescription": "Nuvio with StreamGram for iPhone and iPad.",
+      "iconURL": "https://raw.githubusercontent.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/streamgram-ios/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
+      "versions": [
+        {
+          "version": "1.1.0-beta.9",
+          "date": "2026-12-18T14:02:30Z",
+          "downloadURL": "https://github.com/ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram/releases/download/streamgram-ios-v1.1.0-beta.9/nuvio-streamgram-1.1.0-beta.9-release.ipa",
+          "size": 138133304
+        }
+      ]
+    }
+  ]
+}

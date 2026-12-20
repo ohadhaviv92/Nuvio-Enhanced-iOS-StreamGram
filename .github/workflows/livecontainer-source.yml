@@ -1,0 +1,35 @@
+name: Refresh LiveContainer source
+on:
+  release:
+    types: [published, edited, deleted, unpublished]
+  workflow_run:
+    workflows: ["Build Nuvio StreamGram IPA"]
+    types: [completed]
+  workflow_dispatch:
+  schedule:
+    - cron: '17 5 * * *'
+
+permissions:
+  contents: write
+concurrency: livecontainer-source
+
+jobs:
+  refresh:
+    if: github.repository == 'ohadhaviv92/Nuvio-Enhanced-iOS-StreamGram'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: streamgram-ios
+          sparse-checkout: scripts
+      - name: Index public IPA assets on the default branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 scripts/livecontainer-source.py
+          git add livecontainer.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh LiveContainer IPA list' -- livecontainer.json
+          git push origin HEAD:streamgram-ios
