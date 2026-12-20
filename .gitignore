@@ -35,6 +35,9 @@ scripts/*
 !scripts/sign-ios-device-app.py
 !scripts/prepare-streamgram.py
 !scripts/sync-streamgram-ios.py
+!scripts/ios-native-key.py
+!scripts/repackage-ios.py
+!scripts/test-repackage-ios.py
 !scripts/test-sync-streamgram-ios.py
 !scripts/build-streamgram-poc.sh
 !scripts/test-streamgram.py

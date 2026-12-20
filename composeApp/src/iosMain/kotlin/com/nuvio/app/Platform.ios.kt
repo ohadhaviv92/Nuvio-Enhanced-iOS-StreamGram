@@ -11,3 +11,6 @@ actual fun getPlatform(): Platform = IOSPlatform()
 internal actual val isIos: Boolean = true
 
 internal actual val supportsPosterNavigationMotion: Boolean = false
+
+internal actual fun bundleVersion(key: String): String? =
+    platform.Foundation.NSBundle.mainBundle.objectForInfoDictionaryKey(key) as? String

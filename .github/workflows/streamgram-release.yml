@@ -78,6 +78,9 @@ jobs:
           printf '%s' "$RELEASE_PROPERTIES_BASE64" | base64 --decode > local.properties
           sed -i '' -E '/^[[:space:]]*(sdk\.dir|NUVIO_RELEASE_STORE_FILE)[[:space:]]*=/d' local.properties
           python3 scripts/validate-ios-runtime-config.py
+      - name: Identify compatible native builds
+        id: native
+        run: python3 scripts/ios-native-key.py
       - name: Configure hosted-runner memory
         run: |
           gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
@@ -118,10 +121,10 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: nuvio-streamgram-${{ env.IOS_CONFIGURATION }}-${{ github.sha }}
+          name: ${{ steps.native.outputs.name || format('nuvio-streamgram-{0}-{1}', env.IOS_CONFIGURATION, github.sha) }}
           path: build/ios-ipa/*
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 90
       - name: Create fork release
         if: env.DISTRIBUTION != 'artifact'
         env:

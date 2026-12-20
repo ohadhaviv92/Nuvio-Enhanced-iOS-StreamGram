@@ -187,9 +187,11 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 """
                 |package com.nuvio.app.core.build
                 |
+                |import com.nuvio.app.bundleVersion
+                |
                 |object AppVersionConfig {
-                |    const val VERSION_NAME = "${appVersionName.get()}"
-                |    const val VERSION_CODE = ${appVersionCode.get()}
+                |    val VERSION_NAME = bundleVersion("CFBundleShortVersionString") ?: "${appVersionName.get()}"
+                |    val VERSION_CODE = bundleVersion("CFBundleVersion")?.toIntOrNull() ?: ${appVersionCode.get()}
                 |}
                 """.trimMargin()
             )
