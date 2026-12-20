@@ -44,7 +44,7 @@ jobs:
       IOS_CONFIGURATION: ${{ inputs.configuration || 'Release' }}
       DISTRIBUTION: ${{ github.event_name == 'push' && 'publish' || inputs.distribution }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
-      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx6144M -XX:+UseG1GC
+      NUVIO_KOTLIN_NATIVE_JVMARGS: -Xmx8192M -XX:+UseG1GC -Xlog:gc+init=info:file=/tmp/nuvio-konanc-%p.log
       RELEASE_PROPERTIES_BASE64: ${{ secrets.NUVIO_LOCAL_PROPERTIES_BASE64 }}
       STREAMGRAM_BUNDLE_CREDENTIALS: ${{ inputs.bundle_credentials && '1' || '0' }}
       STREAMGRAM_EMBEDDED_SHOW_ENV_CREDENTIALS: ${{ inputs.show_env_credentials && '1' || '0' }}
@@ -80,8 +80,11 @@ jobs:
           python3 scripts/validate-ios-runtime-config.py
       - name: Configure hosted-runner memory
         run: |
-          mkdir -p ~/.gradle
-          cat >> ~/.gradle/gradle.properties <<'PROPERTIES'
+          gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
+          mkdir -p "$gradle_home"
+          # User properties take priority over the project's local 12 GiB default.
+          cat >> "$gradle_home/gradle.properties" <<PROPERTIES
+          kotlin.native.jvmArgs=$NUVIO_KOTLIN_NATIVE_JVMARGS
           org.gradle.jvmargs=-Xmx2048M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=768M
           kotlin.daemon.jvmargs=-Xmx1024M
           org.gradle.parallel=false
@@ -107,6 +110,12 @@ jobs:
           TELEGRAM_API_HASH: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TELEGRAM_API_HASH || '' }}
           TMDB_BEARER_TOKEN: ${{ inputs.bundle_credentials && secrets.STREAMGRAM_TMDB_BEARER_TOKEN || '' }}
         run: scripts/build-ios-ipa.sh
+      - name: Report Kotlin/Native JVM heap
+        if: always()
+        run: |
+          if ! grep -h 'Heap Max Capacity' /tmp/nuvio-konanc-*.log; then
+            echo "::warning::No Kotlin/Native JVM startup log found"
+          fi
       - uses: actions/upload-artifact@v7
         with:
           name: nuvio-streamgram-${{ env.IOS_CONFIGURATION }}-${{ github.sha }}
