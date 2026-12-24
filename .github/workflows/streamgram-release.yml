@@ -39,14 +39,14 @@ concurrency:
 
 jobs:
   build:
-    # Avoid ARM runner capacity failures; Intel also provides 14 GB for Kotlin/Native.
-    runs-on: macos-15-intel
+    # Match mobile-release.yml / ios-test-build.yml hosted macOS Xcode 27 runner.
+    runs-on: xcode-27
     timeout-minutes: 180
     permissions:
       contents: write
       actions: read
     env:
-      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      DEVELOPER_DIR: /Applications/Xcode_27.1.app/Contents/Developer
       IOS_CONFIGURATION: ${{ inputs.configuration || 'Release' }}
       DISTRIBUTION: ${{ github.event_name == 'push' && 'publish' || inputs.distribution }}
       DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
