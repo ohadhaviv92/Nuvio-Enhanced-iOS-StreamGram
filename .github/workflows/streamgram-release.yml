@@ -39,8 +39,8 @@ concurrency:
 
 jobs:
   build:
-    # Use GitHub-hosted Apple Silicon macOS runner (macos-15-intel/xcode-27 failed runner acquisition).
-    runs-on: macos-15
+    # Use GitHub-hosted Intel macOS runner (macos-15/macos-26 arm64 timed out on capacity constraints).
+    runs-on: macos-15-intel
     timeout-minutes: 180
     permissions:
       contents: write
